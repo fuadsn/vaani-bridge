@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VaaniBridge · Family voice messages</title>
+<style>
+* { box-sizing:border-box }
+:root { color-scheme:dark; --muted:#b1b1c9; --line:#38394f; --accent:#c3acff }
+body {
+  margin:0; min-height:100vh; color:#faf9ff; font:16px/1.5 system-ui,sans-serif;
+  background:radial-gradient(ellipse at 78% 10%,#362457 0,transparent 48%),
+             radial-gradient(ellipse at 12% 100%,#162543,transparent 45%),#0e0f1c;
+}
+main { width:min(1100px,92%); margin:auto; padding:26px 0 }
+header,.row,.brand,.chips,.hero,.languages { display:flex; align-items:center; gap:12px }
+header,.row,.hero { justify-content:space-between }
+header { padding-bottom:22px; border-bottom:1px solid var(--line) }
+.brand { font-size:23px; font-weight:750; letter-spacing:-1px }
+.logo { background:linear-gradient(125deg,#a181ff,#6238ed); border-radius:13px; padding:7px }
+small,label,.metric { color:var(--muted); font-size:14px }
+.badge,.chip { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:550 }
+.badge:before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; box-shadow:0 0 10px currentColor }
+.badge { color:#72e7c1 }
+[data-tone="busy"] { color:#f9ce88 }
+[data-tone="error"],#error { color:#ffacb9 }
+.hero { margin:32px 0 28px }
+h1 { font-size:clamp(34px,4.1vw,56px); line-height:1.15; letter-spacing:-.05em; margin:0 0 10px }
+em { color:var(--accent); font-family:Georgia,serif; font-weight:500 }
+p { margin:0; color:var(--muted) }
+.wave { display:flex; align-items:center; gap:5px; height:92px; margin-right:2%; color:#daaeff }
+.wave i { background:linear-gradient(#f9acdc,#927aff); width:4px; border-radius:8px }
+.wave svg { margin:0 7px }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:22px }
+.card {
+  min-width:0; background:linear-gradient(135deg,#202136ee,#191a2bee);
+  border:1px solid var(--line); border-radius:24px; padding:26px;
+  box-shadow:0 18px 48px #06061438; display:flex; flex-direction:column; gap:20px
+}
+.result { background:linear-gradient(135deg,#302648,#1a1a31 75%); border-color:#544172 }
+h2 { margin:0; font-size:20px; letter-spacing:-.5px }
+label { display:block; font-weight:550 }
+.languages label { flex:1; min-width:0 }
+button,textarea,select { font:inherit; color:inherit }
+textarea,select { display:block; width:100%; border-radius:12px; background:#121426; border:1px solid #42435c; padding:12px }
+select { margin-top:7px; font-size:14px; color:white; cursor:pointer; text-overflow:ellipsis }
+textarea { height:140px; resize:vertical; line-height:1.65; padding:16px; font-size:17px }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+button { cursor:pointer; border:0; font-weight:650 }
+button:hover { filter:brightness(1.13) }
+button:disabled { cursor:wait; opacity:.65 }
+#swap { background:#383651; color:#d7c7ff; border-radius:50%; width:38px; height:38px; margin-top:28px; font-size:22px }
+#submit { border-radius:13px; padding:16px 8px; background:linear-gradient(105deg,#7946ed,#5b46d9); box-shadow:0 6px 20px #5c35ee30 }
+#submit svg { vertical-align:middle; margin-right:7px }
+#output { flex:1; min-height:140px; max-height:230px; overflow:auto; white-space:pre-wrap;
+  overflow-wrap:anywhere; font:500 24px/1.75 system-ui,"Noto Sans Malayalam","Noto Sans Devanagari",sans-serif }
+#output.empty { display:grid; place-content:center; text-align:center; color:var(--muted); font-size:16px }
+#output.empty:before { content:"അ  ·  अ  ·  அ"; font-size:36px; color:#bc9bf2; margin-bottom:8px }
+audio { display:block; width:100%; height:48px; margin-top:12px }
+.playback { border-top:1px solid #45415c; padding-top:18px }
+.chips { flex-wrap:wrap; gap:8px }
+.chip { color:#dbcaff; background:#a783ff18; border:1px solid #ac92ff42; padding:5px 11px; border-radius:20px }
+
+#error { white-space:pre-wrap; overflow-wrap:anywhere; max-height:160px; overflow:auto; font-size:14px }
+@media(max-width:940px) {
+  .wave { display:none }
+  .card { padding:20px; gap:16px }
+  .languages { gap:6px }
+}
+@media(max-width:800px) {
+  .grid { grid-template-columns:1fr }
+  main { max-width:570px; padding:16px 0 }
+  .hero { margin:24px 0 }
+  .brand { font-size:19px; gap:7px }
+  .badge { font-size:12px }
+  header .badge { max-width:125px }
+  .badge:before { flex-shrink:0 }
+  textarea { height:165px }
+  #submit { font-size:15px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg class="logo" width="42" height="42" viewBox="0 0 28 28" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 12v4m5.5-9v14M14 3v22m5.5-17v12M25 12v4"/>
+      </svg>VaaniBridge
+    </div>
+    <span class="badge" id="key" data-tone="busy" role="status">Checking API key…</span>
+  </header>
+  <div class="hero">
+    <div>
+      <h1>A message for <em>Amma</em></h1>
+      <p>Family messages, in Amma’s language — powered by Sarvam AI</p>
+    </div>
+    <div class="wave" aria-hidden="true">
+      <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M12 21 3.5 12.5C-2 6.5 6-1 12 6c6-7 14 .5 8.5 6.5Z"/>
+      </svg>
+    </div>
+  </div>
+  <div class="grid">
+    <form class="card" id="form">
+      <div class="row"><h2><label for="text" style="font:inherit;color:inherit">Your message</label></h2><small id="count"></small></div>
+      <textarea id="text" maxlength="1000" required>Hi Amma, I reached Kochi safely! Don't forget your evening blood pressure tablet — I'll call you at 8 PM.</textarea>
+      <div class="languages">
+        <label>From<select id="source" required></select></label>
+        <button id="swap" type="button" aria-label="Swap languages" title="Swap languages">⇄</button>
+        <label>To<select id="target" required></select></label>
+      </div>
+      <label>Speaker<select id="speaker" required></select></label>
+      <button id="submit" disabled>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8v4m4-8v12m4-14v16m4-12v8m4-6v4"/></svg>
+        Translate &amp; Speak with Sarvam AI
+      </button>
+    </form>
+    <section class="card result">
+      <div class="row"><h2>Translation</h2><span class="badge" id="status" role="status">Ready</span></div>
+      <div id="output" class="empty" aria-live="polite">Your translation will appear here</div>
+      <div id="error" role="alert" hidden></div>
+      <div class="playback">
+        <div class="row"><strong id="voice">Voice message</strong><span class="metric" id="latency">Latency: —</span></div>
+        <audio id="audio" controls autoplay aria-label="Spoken message"></audio>
+      </div>
+      <div>
+        <div id="chips" class="chips"><span class="chip">Mayura Translate</span><span class="chip">Bulbul TTS</span></div>
+
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const message = $('text'), source = $('source'), target = $('target'), speaker = $('speaker');
+const output = $('output'), audio = $('audio'), submit = $('submit');
+const wave = document.querySelector('.wave');
+for (const height of [38,64,90,53,28,41,75,48,23,36,57,30,17,27,12,7]) {
+  const bar = document.createElement('i');
+  bar.style.height = height + '%';
+  wave.append(bar);
+  wave.prepend(bar.cloneNode());
+}
+function badge(id, text, tone = '') {
+  $(id).textContent = text;
+  $(id).dataset.tone = tone;
+}
+function showError(error) {
+  badge('status', 'Error', 'error');
+  $('error').textContent = error.message;
+  $('error').hidden = false;
+}
+function count() {
+  $('count').textContent = message.value.length + ' / 1000';
+}
+message.oninput = count;
+count();
+$('swap').onclick = () => {
+  [source.value, target.value] = [target.value, source.value];
+};
+async function loadOptions() {
+  try {
+    const response = await fetch('/api/health');
+    if (!response.ok) throw new Error('Could not load language options. Reload to retry.');
+    const health = await response.json();
+    for (const [code, name] of Object.entries(health.supported_languages)) {
+      for (const select of [source, target]) select.add(new Option(name + ' · ' + code, code));
+    }
+    source.value = 'en-IN';
+    target.value = 'ml-IN';
+    for (const name of health.speakers) {
+      const voice = health.speaker_mapping[name];
+      const label = voice ? `${name} (Bulbul v3 voice: ${voice})` : name;
+      speaker.add(new Option(label, name));
+    }
+    if (health.sarvam_api_key_configured) badge('key', 'API key configured');
+    else badge('key', 'API key missing', 'error');
+    submit.disabled = false;
+  } catch (error) {
+    badge('key', 'Server unavailable', 'error');
+    showError(error);
+  }
+}
+$('form').onsubmit = async event => {
+  event.preventDefault();
+  submit.disabled = true;
+  badge('status', 'Calling Sarvam AI…', 'busy');
+  $('error').hidden = true;
+  $('latency').textContent = 'Latency: —';
+  $('voice').textContent = 'Voice message';
+  $('chips').replaceChildren();
+  output.removeAttribute('lang');
+  audio.removeAttribute('src');
+  audio.load();
+  output.className = 'empty';
+  output.textContent = 'Preparing your voice message…';
+  const payload = {text:message.value, source_language:source.value,
+                   target_language:target.value, speaker:speaker.value};
+  try {
+    const response = await fetch('/api/demo', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      const detail = result.upstream_status ? result.endpoint + ' · HTTP ' + result.upstream_status : '';
+      throw new Error([result.error, detail, result.upstream_body].filter(Boolean).join('\n'));
+    }
+    output.className = '';
+    output.lang = result.target_language;
+    output.textContent = result.translated_text;
+    $('latency').textContent = 'Latency: ' + result.latency_ms + ' ms';
+    const suffix = result.requested_speaker === result.speaker ? '' : ` (for ${result.requested_speaker})`;
+    $('voice').textContent = result.target_language + ' · ' + result.speaker + suffix;
+    for (const product of result.products_used) {
+      const chip = document.createElement('span');
+      chip.className = 'chip';
+      chip.textContent = product;
+      $('chips').append(chip);
+    }
+    audio.src = 'data:audio/wav;base64,' + result.audio_base64;
+    audio.play().catch(() => {}); // Manual controls remain available if autoplay is blocked.
+    badge('key', 'API key configured');
+    badge('status', 'Done');
+  } catch (error) {
+    output.textContent = 'No voice message yet';
+    showError(error);
+  } finally {
+    submit.disabled = false;
+  }
+};
+loadOptions();
+</script>
+</body>
+</html>

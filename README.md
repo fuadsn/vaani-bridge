@@ -37,9 +37,32 @@ cp .env.example .env  # add your SARVAM_API_KEY
 uvicorn app:app --reload
 ```
 
+## Day 2: Live web demo (no installs)
+
+Run the demo from the repository root with plain Python 3. Set `SARVAM_API_KEY` in your shell or put `SARVAM_API_KEY=your-key-here` in the repository's `.env` file. A non-empty environment variable takes precedence.
+
+```bash
+export SARVAM_API_KEY='your-key-here'  # omit if using .env
+python3 web_demo.py
+```
+
+Open [http://127.0.0.1:8765](http://127.0.0.1:8765), choose the languages and speaker, then select **Translate & Speak with Sarvam AI**. The server sends your message to Sarvam AI. If your browser blocks autoplay, press play in the audio controls.
+
+The demo maps legacy speaker names to `bulbul:v3` voices. The default is anushka → pooja. The other mappings are abhilash → shubh, manisha → priya, vidya → ishita, arya → ritu, karun → ratan and hitesh → mani. Native v3 names pass through unchanged. If Bulbul rejects a speaker with HTTP 400, the demo retries once with shubh. The response includes both `requested_speaker` and the voice used in `speaker`.
+
+- `GET /api/health` lists supported languages, speakers, `speaker_mapping` and products, and reports whether a key is configured.
+- `POST /api/demo` accepts a JSON message of up to 1,000 characters and returns the translation, base64 WAV audio, latency in milliseconds and products used. The example uses the default languages and speaker. Choosing the same language for both skips translation and calls only Bulbul.
+
+```bash
+curl http://127.0.0.1:8765/api/health
+curl http://127.0.0.1:8765/api/demo \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"Hi Amma, I reached Kochi safely!","source_language":"en-IN","target_language":"ml-IN","speaker":"anushka"}'
+```
+
 ## Build Log
 
 - **Day 1 (Dec 25):** Scaffolded FastAPI service, async `SarvamClient` covering 6 Sarvam AI APIs, end-to-end voice relay pipeline, 11-language registry, and unit tests.
-- **Day 2 (Dec 26):** Wire live Sarvam API credits, add Document AI bill/prescription reader endpoint, and build web UI.
+- **Day 2 (Dec 26):** Added a zero-dependency web demo (`web_demo.py` + `static/index.html`) wired to the live Sarvam Mayura Translate (`mayura:v1`) and Bulbul TTS (`bulbul:v3`) APIs. Runs with plain `python3` and no installs.
 - **Day 3–4 (Dec 27–28):** Add family contact profiles, voice note history, and deploy live demo.
 - **Day 5 (Dec 29–30):** Polish demo video, benchmarks, and final submission.
