@@ -144,7 +144,7 @@ class WebDemoTests(unittest.TestCase):
         self.assertEqual(result["requested_speaker"], "arya")
         self.assertTrue(all(key == "test-secret" for _, key, _ in self.mock.calls))
         payloads = [json.loads(body) for _, _, body in self.mock.calls]
-        self.assertEqual([p["model"] for p in payloads], ["sarvam-m", "mayura:v1", "bulbul:v3", "bulbul:v3"])
+        self.assertEqual([p["model"] for p in payloads], ["sarvam-105b-conversations", "mayura:v1", "bulbul:v3", "bulbul:v3"])
         self.assertEqual(payloads[1]["input"], result["challenge_english"])
         self.assertEqual(payloads[2]["speaker"], "ritu")
         self.assertEqual(payloads[3]["inputs"], ["translated"])
