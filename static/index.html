@@ -8,103 +8,138 @@
 <style>
 *{box-sizing:border-box}
 :root{
- --paper:#F6F1E7;--ink:#171512;--red:#C84B31;--line:#bdb5a6;--gray:#635d53;
- --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
  --grain:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.79' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' opacity='.13' filter='url(%23n)' d='M0 0H160V160H0Z'/%3E%3C/svg%3E");
 }
-body{margin:0;background:var(--grain),var(--paper);color:var(--ink);font:18px var(--serif)}
-main{width:min(1290px,92%);margin:auto;padding:25px 0 50px}
-.row,header,.brand,.tools,.status{display:flex;align-items:center;gap:12px}
-.row,header{justify-content:space-between}
-header{border-bottom:4px double;padding-bottom:18px;flex-wrap:wrap}
-h1,h2,p{margin:0}
-h1{font-size:clamp(40px,4vw,60px);line-height:1;letter-spacing:-.055em;font-weight:normal}
-.brand svg{width:46px;color:var(--red)}
-small,.meta,.badge,.key,.deck,.stamp,.chip,summary{font: bold 11px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase}
-.brand small{align-self:end;margin-bottom:5px;color:#a43a24}
-.badge{border:1px solid;padding:6px 10px}
-.key{color:var(--gray);font-weight:normal;letter-spacing:.04em}
-.desk{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(430px,1fr);gap:clamp(26px,4vw,65px);margin-top:29px}
-article,aside,.controls label{min-width:0}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:var(--grain),radial-gradient(ellipse at 48% 30%,#f8f5ef,#eae6df 83%);color:#272621;font:14px Arial,Helvetica,sans-serif}
+main{width:min(520px,calc(100% - 28px));min-width:0;padding:32px 0 50px}
 button,textarea,select{font:inherit;color:inherit}
-button,select{cursor:pointer}
-button{background:none;padding:0;border:0}
-button:disabled,select:disabled{opacity:.65;cursor:wait}
-:focus-visible{outline:3px solid #328dc6;outline-offset:3px}
+button,select,summary,mark{cursor:pointer}
+button{border:0;background:none;padding:0}
+button:disabled,select:disabled{cursor:wait}
+:focus-visible{outline:3px solid #4aa5eb;outline-offset:3px}
 [hidden]{display:none!important}
-.meta{color:var(--gray)}
-#shelf{display:grid;grid-template-columns:1fr 1fr 1.38fr;gap:9px;margin:10px 0}
-#shelf button{text-align:left;padding:10px 7px 10px 17px;background:linear-gradient(90deg,#0001,transparent 6px,#0002 7px,transparent 8px),#eee8dc;
- border:1px solid #c1b9ab;border-radius:4px 2px 2px 4px;font:bold 16px/1.15 var(--serif);box-shadow:0 2px 0 #fff9,0 3px 0 #44321d33}
-#shelf span{display:block;font:italic 14px var(--serif);margin-top:4px}
-#shelf [aria-pressed=true]{background-color:#ae402a;color:white;border-color:#892b1c}
-#shelf button:hover,.drop:hover,.drag{transform:translateY(-1px);border-color:var(--red);color:#a33823}
-.drop{width:100%;border:1px dashed #a29988;padding:9px;font:12px var(--mono);color:#524b42}
-.drop svg{vertical-align:middle;margin-right:8px}
-.page{position:relative;margin:26px 0 0;padding:0 0 0 clamp(22px,3vw,46px);border-left:1px solid var(--red)}
-.page:before{content:"¶";position:absolute;left:-9px;top:1px;background:var(--paper);color:var(--red);padding:5px 0;font:22px var(--serif)}
-h2{font-size:clamp(34px,3.6vw,52px);font-weight:normal;line-height:1.08;letter-spacing:-.04em;overflow-wrap:anywhere}
-.by{font:italic 19px var(--serif);margin-top:6px}
-#passage{font-size:clamp(17px,1.42vw,21px);line-height:1.47;margin:19px 0 22px;overflow-wrap:anywhere;white-space:pre-wrap}
-#passage.upload{max-height:440px;overflow:auto;padding-right:10px}
-#passage p+p{margin-top:.65em}
-#passage p:first-child:first-letter{float:left;font:3.36em/.82 var(--serif);padding:6px 7px 0 0}
-mark{background:linear-gradient(176deg,transparent 5%,#f0cf7585 6% 93%,transparent 94%);box-shadow:inset 0 -1px #c89a3a;cursor:pointer;color:inherit}
-mark:hover{background:#f1cc76}
-.note{border-top:1px solid var(--line);padding-top:15px}
-.note label,.accent{color:#a33722}
-textarea{display:block;width:100%;resize:vertical;border:none;background:repeating-linear-gradient(transparent 0 29px,#8d847558 29px 30px);font:italic 20px/30px var(--serif);margin:8px 0 0;padding:0;height:94px}
-.stamp{margin:18px 0;padding:12px;border:2px solid;transform:rotate(-1deg);color:#9e3927;display:flex;gap:16px;align-items:center}
-.stamp strong{font-size:34px}
-.stamp span{border-left:1px solid;padding-left:16px}
-summary{cursor:pointer;padding:14px 0;border-block:1px solid var(--line);color:var(--gray)}
-ol{padding-left:25px;font-size:16px;overflow-wrap:anywhere}
-li{margin:12px 0}
-.deck{position:relative;padding:25px 29px 32px;background:var(--grain),linear-gradient(120deg,#343331,#1E1C1A 62%,#252421);color:#eeeae0;
- border:2px solid #181715;border-radius:21px;box-shadow:inset 0 2px 1px #ffffff42,inset 0 -3px 4px #0009,0 5px #131210,0 12px 16px #382e2040,0 25px 35px #31211126}
-.screw{width:10px;height:10px;position:absolute;top:12px;left:12px;border-radius:50%;background:linear-gradient(135deg,#888,#444 42%,#151515 44% 56%,#777 60%,#333);box-shadow:0 -1px 2px 1px #000,0 1px 1px #fff5}
-.screw:nth-child(even){left:auto;right:12px;transform:rotate(80deg)}
-.screw:nth-child(n+3){top:auto;bottom:12px}
-.model{font:bold 15px Arial,sans-serif;letter-spacing:.09em}
-.model:before{content:"";display:inline-block;width:24px;height:14px;background:repeating-linear-gradient(90deg,#ec633d 0 4px,transparent 4px 6px);transform:skew(-20deg);margin-right:10px;vertical-align:-1px}
-.status{gap:8px;color:#edddc6}
-.status:before,.modes [aria-pressed=true]:before{content:"";width:8px;height:8px;background:#ffb341;border-radius:50%;box-shadow:0 0 0 3px #151310,0 0 11px #ffaf31,inset 0 1px #fff}
-[data-state=playing] .status:before{background:#7ff799;box-shadow:0 0 10px #6aff8b}
+h1,h2,p{margin:0}
+.row,header,.brand,.status,.meter,#key{display:flex;align-items:center;gap:9px}
+.row,header{justify-content:space-between}
+header,.meta,.status,.meter,.chip,summary,.stamp,.controls label,#persona{font:bold 10px/1.3 var(--mono);letter-spacing:.11em;text-transform:uppercase}
+header{margin:0 4px 21px;color:#655f58}
+h1{font:900 15px Arial;letter-spacing:.14em;color:#242320}
+.brand svg{width:24px;color:#db4926}
+#key:before,.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#bf653a}
+#key.ready:before{background:#308365}
+nav,#shelf{display:flex;align-items:stretch;gap:5px}
+#shelf{flex:1}
+nav{margin-bottom:16px}
+nav button{flex:auto;background:#ffffff40;border:1px solid #27211d30;box-shadow:0 1px 1px #fff9;border-radius:20px;padding:9px 6px;font:600 12px Arial;color:#504d48}
+nav button:hover{background:#fff9}
+#shelf button:before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--tint)}
+#shelf [aria-pressed=true]{background:#292825;color:white;border-color:#201f1d;box-shadow:0 2px 4px #221a1230}
+#drop{border-style:dashed;flex:none;padding-inline:11px}
+#uploadStatus:not(:empty){margin:-6px 6px 10px;font-size:13px}
+.deck{position:relative;z-index:1;padding:23px 27px 32px;border-radius:24px;color:#f3f0e9;border:1px solid #121212;
+ background:var(--grain),linear-gradient(125deg,#393937,#282827 47%,#1e1e1d);
+ box-shadow:inset 0 2px 1px #ffffff48,inset 2px 0 2px #fff1,inset -1px -2px 3px #0009,0 6px 0 #141413,0 9px 6px #271b114d,0 20px 26px -8px #3125194d,0 38px 55px -16px #30211038}
+.deck.drag{outline:3px dashed #ea5b33;outline-offset:4px}
+.screw{position:absolute;top:11px;left:11px;border-radius:100%;width:9px;height:9px;box-shadow:0 1px 1px #fff5,0 -1px 2px #000;background:linear-gradient(135deg,#282826,#575754 40%,#111 44% 56%,#484846 60%,#232322);border:1px solid #111}
+.screw:nth-child(even){left:auto;right:11px;transform:rotate(80deg)}
+.screw:nth-child(n+3){top:auto;bottom:11px}
+.model{font:900 16px Arial;letter-spacing:.045em}
+.model b{font: bold 13px var(--mono);color:#ff7047;margin-left:4px}
+.grille{height:16px;flex:1;max-width:125px;background:repeating-linear-gradient(90deg,#111 0 3px,#ffffff1c 3px 4px,transparent 4px 7px);transform:skew(-12deg)}
+.status{min-width:78px;justify-content:end;color:#dedbd3}
+.status:before{background:#ffb33c;box-shadow:inset 0 1px 2px #fff9,0 0 0 2px #161411,0 0 10px #ff982fcc}
 [data-state=thinking] .status:before{animation:blink .7s infinite alternate}
-@keyframes blink{to{opacity:.2}}
-.tape{display:block;width:100%;margin:18px 0 13px;border:7px solid #121110;border-radius:12px;background:#131210;box-shadow:0 1px 1px #fff4,0 -1px 2px #000}
+[data-state=playing] .status:before{background:#7ff799;box-shadow:0 0 10px #6aff8b}
+@keyframes blink{to{opacity:.25}}
+.window{margin:15px 0 10px;background:#10100f;position:relative;overflow:hidden;border-radius:13px;padding:9px;box-shadow:inset 0 3px 5px #000,0 1px 1px #fff5,0 -1px 1px #000}
+.window:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #060606,inset 0 0 0 3px #ffffff28,inset 0 4px 12px #0009;background:linear-gradient(115deg,#ffffff14,transparent 30%,#ffffff08 31% 46%,transparent 46%)}
+.tape{display:block;width:100%;border-radius:6px;background:var(--grain),linear-gradient(105deg,#f6efda,#ded5bf);color:#de532e}
 .reel{transform-box:fill-box;transform-origin:center}
 .deck:not([data-state=idle]) .reel{animation:turn 2.7s linear infinite}
 @keyframes turn{to{transform:rotate(360deg)}}
-.meter{background:#120f0b;border-radius:6px;box-shadow:inset 0 2px 5px #000,0 1px #ffffff36;padding:7px 12px;display:flex;align-items:center;gap:14px;color:#ffbe6a}
-canvas{width:100%;min-width:0;height:38px}
-.controls{color:#c6c0b5;margin-top:19px}
-.modes,.switches{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
-.modes{background:#151412;padding:4px;border-radius:7px;margin-top:7px}
-.modes button,select{background:linear-gradient(#464440,#353431);border-radius:4px;color:#eeeae0;box-shadow:inset 0 1px #fff3,0 2px 3px #000a;font:600 13px/1.2 Arial,sans-serif;padding:11px 9px}
-.modes button:hover,select:hover{filter:brightness(1.14)}
-.modes [aria-pressed=true]{color:#211f19;background:linear-gradient(#f4ecda,#d5cbb8);box-shadow:inset 0 2px 4px #63543566;position:relative}
-.modes [aria-pressed=true]:before{display:block;position:absolute;top:5px;left:6px;width:5px;height:5px;background:#c34423;box-shadow:0 0 1px #552817}
-.switches{grid-template-columns:1fr 1fr;gap:14px;margin:15px 0 21px}
-select{display:block;margin-top:6px;width:100%;border:2px solid #151412;font-size:15px;padding:10px;color-scheme:dark;background-color:#353431}
-#challenge{width:100%;border:1px solid #84200e;border-radius:8px;height:61px;
- background:linear-gradient(#eb603d,#c84628);box-shadow:inset 0 2px #ffffff57,0 5px #862810,0 7px 0 2px #100e0d,0 10px 12px #0007;
+.meter,.note{background:#151411;border-radius:7px;box-shadow:inset 0 2px 5px #000,0 1px 1px #fff3}
+.meter{padding:7px 12px;color:#ffb560;gap:12px}
+canvas{width:100%;min-width:0;height:24px}
+.note{padding:11px 14px;margin:14px 0 16px;background:linear-gradient(#221c14,#191612);color:#ffcd88}
+.note .row{color:#e9ac60}
+#read{display:flex;align-items:center;gap:6px;font:600 12px Arial;letter-spacing:0;padding:6px 0;margin:-6px 0}
+#read:hover{text-decoration:underline}
+textarea{display:block;border:none;background:none;resize:vertical;width:100%;padding:0;margin-top:7px;height:60px;font:15px/20px Arial;text-shadow:0 0 7px #ffac4133}
+textarea::placeholder{color:#b9a78e}
+.controls{color:#c8c6bf}
+.modes,.switches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.modes{background:#111110;padding:3px 3px 5px;border-radius:7px;margin-top:6px;box-shadow:0 1px #fff3}
+.modes button,select{border:0;background:linear-gradient(#494946,#363634);border-radius:4px;color:#faf8f2;box-shadow:inset 0 1px #fff3,0 2px 0 #242423,0 3px 3px #000c;font:600 13px/1.18 Arial;padding:11px 3px}
+.modes button:hover,select:hover{filter:brightness(1.13)}
+.modes [aria-pressed=true]{color:#24211e;background:linear-gradient(#f6f1e4,#d9d3c5);transform:translateY(1px);box-shadow:inset 0 1px white,0 1px #908c82}
+.switches{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:15px 0 20px}
+select{display:block;margin-top:6px;width:100%;border:2px solid #111;font-size:14px;padding:9px 12px;color-scheme:dark;background-color:#353431;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23eee' stroke-width='1.6'/%3E%3C/svg%3E"),linear-gradient(#40403e,#323230);background-repeat:no-repeat;background-position:right 13px center,center;background-size:11px,100%}
+#challenge{width:100%;border:1px solid #84200e;border-radius:8px;height:54px;
+ background:linear-gradient(#ff673c,#e8461c);box-shadow:inset 0 2px #ffffff57,0 5px #862810,0 7px 0 2px #100e0d,0 10px 12px #0007;
  color:#fff9ef;font:900 17px Arial,sans-serif;letter-spacing:.12em;text-shadow:0 1px #6d2410;
  transition:transform 220ms cubic-bezier(.34,1.56,.64,1),box-shadow .22s}
 #challenge:hover{filter:brightness(1.08)}
 #challenge:active,#challenge:disabled{transform:translateY(5px);box-shadow:inset 0 3px 6px #0005,0 2px 0 2px #100e0d}
 #challenge svg{margin-right:12px;vertical-align:-4px}
-.slip{width:95%;margin:4px auto 0;padding:26px 22px 17px;background:var(--grain),#fcf8ee;box-shadow:0 2px 3px #55361928,0 8px 24px #381f1212}
-#toggle{border-bottom:1px solid;color:#99351e}
-#transcript{font-size:19px;line-height:1.52;margin:12px 0;overflow-wrap:anywhere}
-.empty{font-style:italic;color:var(--gray)}
+dialog,.slip{background:var(--grain),#fffaf0;color:#28251f;overflow-wrap:anywhere}
+dialog{width:min(490px,92%);max-height:80svh;border:0;border-radius:14px;padding:22px;box-shadow:0 20px 80px #0005}
+dialog::backdrop{background:#17140fc2}
+#close{font-size:26px;width:32px}
+#passage{font:17px/1.55 Georgia,serif;white-space:pre-wrap;max-height:45svh;overflow:auto}
+#passage p{margin-top:12px}
+mark{color:inherit;background:#f6d485}
+#hint,.by{color:#796751;margin-top:8px}
+.slip{width:92%;margin:auto;padding:30px 20px 18px;box-shadow:0 8px 22px #37261724;animation:print .42s ease-out}
+@keyframes print{from{transform:translateY(-100%)}}
+.stamp{display:flex;align-items:center;gap:18px;color:#a03722;margin-bottom:18px}
+.stamp div{border:2px solid;padding:6px;transform:rotate(-2deg);text-align:center}
+.stamp strong{font-size:24px}
+.stamp b{display:block;font: bold 15px Arial;letter-spacing:0;margin-top:4px;text-transform:none}
+.accent,#toggle{color:#9c351e}
+#toggle{text-decoration:underline}
+#transcript{font-size:17px;line-height:1.6;margin:12px 0;white-space:pre-line}
 audio{width:100%;height:39px;margin-bottom:10px}
-.chips{display:flex;flex-wrap:wrap;gap:5px;border-top:1px dashed var(--line);padding-top:11px}
-.chip{padding:3px 5px;border:1px solid #c7bdac;font-size:10px;letter-spacing:.03em;color:var(--gray)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.chip{padding:3px 5px;border:1px solid #c7bdac;letter-spacing:.03em;color:#665f54}
 .chip.used{background:#333128;color:#fff}
-@media(max-width:1000px){.desk{grid-template-columns:1fr 400px;gap:22px}.deck{padding:24px 20px 30px}.tools{flex-wrap:wrap}#shelf button{font-size:14px}.modes button{padding-inline:7px}}
-@media(max-width:850px){main{max-width:630px;padding-top:18px}.desk{grid-template-columns:1fr}.brand svg{width:36px}.tools{width:100%;justify-content:space-between}.page{padding-left:19px}.key,.badge,.meta{font-size:10px}.badge{padding:4px}.deck{padding-inline:17px}.model{font-size:13px}.modes button{font-size:12px}.slip{padding-inline:14px}#shelf{gap:5px}#shelf span{font-size:12px}#shelf button{padding-left:12px}.drop{font-size:11px}.row{flex-wrap:wrap;gap:6px}.note .meta{letter-spacing:.04em}}
+summary{border-top:1px dashed #bdb5a6;padding-top:11px}
+ol{padding-left:20px;line-height:1.5}
+li{margin:12px 0}
+@media(min-width:536px) and (max-height:860px){
+ main{width:min(500px,calc(100% - 28px));padding:20px 0 35px}
+ header{margin-bottom:15px}
+ nav{margin-bottom:13px}
+ .deck{padding-block:20px 27px}
+ .window{margin:12px 0 9px}
+ .note{margin:11px 0 13px;padding-block:10px}
+ textarea{height:42px;font-size:14px}
+ .switches{margin:12px 0 17px}
+ .modes button{padding-block:10px}
+ #challenge{height:50px}
+}
+@media(max-width:535px){
+ main{padding:24px 0 37px}
+ header{margin-bottom:16px}
+ nav{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:13px}
+ #shelf{display:contents}
+ .deck{padding:24px 16px 28px;border-radius:19px}
+ .model{font-size:14px}
+ .grille{max-width:70px}
+ .window{padding:7px;margin-top:13px}
+ .modes button{font-size:12px;padding:8px 12px}
+ textarea{font-size:16px;height:80px}
+ .switches{gap:9px}
+ .brand{gap:6px}
+ h1{font-size:13px}
+ .slip{padding-inline:12px;width:96%}
+}
+@media(max-width:365px){
+ .grille,.brand svg{display:none}
+ .modes button{padding-inline:2px}
+ nav button{font-size:11px}
+ textarea{height:100px}
+}
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -112,76 +147,70 @@ audio{width:100%;height:39px;margin-bottom:10px}
 <main>
 <header>
  <div class="brand">
-  <svg viewBox="0 0 50 46" fill="currentColor" aria-hidden="true"><path d="M1 7q13 0 22 8v29Q12 36 1 36zm48 0q-13 0-22 8v29q11-8 22-8zM9 1q10 1 15 8v4Q17 6 9 5zm32 0Q31 2 26 9v4q7-7 15-8z"/></svg>
-  <h1>Marginalia</h1><small>· Vol. I</small>
+  <svg viewBox="0 0 26 20" fill="currentColor" aria-hidden="true"><path d="M0 0h5v17H0zm7 2h5v17H7zm7 0 5-2 7 16-5 2z"/></svg>
+  <h1>Marginalia</h1> · Track 01
  </div>
- <div class="tools"><span class="badge">Track 01 · Read More Books</span><span class="key" id="key" role="status">Checking API key…</span></div>
+ <span id="key" role="status">Checking</span>
 </header>
-<div class="desk">
- <article>
-  <div class="row meta"><span>Reading shelf</span><span id="accession"></span></div>
-  <nav id="shelf" aria-label="Preloaded chapters"></nav>
-  <input type="file" id="file" accept=".txt,.pdf,.md" hidden>
-  <button id="drop" class="drop"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 11v4h13v-4M8.5 12V2m-5 5 5-5 5 5"/></svg>Drop a chapter or <u>browse files</u> · PDF / TXT / MD</button>
-  <p class="meta" id="uploadStatus" role="status"></p>
-  <div class="page">
-   <h2 id="title"></h2>
-   <div class="row by"><span id="author"></span><span class="meta" id="source"></span></div>
-   <section id="passage" aria-label="Chapter excerpt"></section>
-   <div class="note">
-    <div class="row meta"><label for="takeaway">✎ Your takeaway</label><span id="hint">Click a highlight to copy</span></div>
-    <textarea id="takeaway" maxlength="2000" placeholder="What do you think the author is arguing?"></textarea>
-   </div>
-   <div class="stamp" id="stamp" hidden><div>Comprehension score<br><strong id="score"></strong></div><span>Blind spot detected<br><b id="tag"></b></span></div>
-   <details><summary>Debate history · <span id="count">0</span></summary><ol id="history" reversed></ol></details>
+<nav aria-label="Select a cassette">
+ <div id="shelf"></div>
+ <input type="file" id="file" accept=".txt,.pdf,.md" hidden>
+ <button id="drop">+ Upload PDF/TXT</button>
+</nav>
+<p id="uploadStatus" role="status"></p>
+<section class="deck" id="deck" data-state="idle" aria-label="Debate recorder">
+ <i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
+ <div class="row"><span class="model">DEBATE DECK <b>M-01</b></span><span class="grille"></span><span class="status" role="status" id="status">Idle</span></div>
+ <div class="window">
+ <svg class="tape" viewBox="0 0 480 196" aria-labelledby="tapeTitle tapeAuthor heading" role="img">
+  <defs>
+   <linearGradient id="metal" x2=".8" y2="1"><stop stop-color="#777773"/><stop offset=".38" stop-color="#faf7eb"/><stop offset=".68" stop-color="#97958e"/><stop offset="1" stop-color="#eeeade"/></linearGradient>
+   <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#080808"/><stop offset=".5" stop-color="#242321"/><stop offset="1" stop-color="#090909"/></linearGradient>
+   <pattern id="ticks" width="10" height="8" patternUnits="userSpaceOnUse"><path d="M0 0v7" stroke="#d7cdb5" stroke-width="2"/></pattern>
+   <g id="hub">
+    <circle r="44" fill="#0b0b0b" stroke="#363534" stroke-width="2"/>
+    <circle r="40" stroke="#4a4743" stroke-dasharray="1 2" stroke-width="5"/>
+    <circle r="35" fill="url(#metal)" stroke="#050505" stroke-width="3"/>
+    <circle r="31" fill="none" stroke="#8e8a81"/>
+    <circle r="27" fill="#181818" stroke="#faf7ed" stroke-width="2"/>
+    <circle r="22" fill="#151514" stroke="#e8e3d5" stroke-dasharray="10 13.04" stroke-width="10"/>
+    <circle r="11" fill="#080807" stroke="#494845" stroke-width="3"/><circle r="5" fill="url(#metal)"/>
+    <circle cy="-30" r="2.5" fill="#222"/>
+   </g>
+  </defs>
+  <g fill="#22211f" font-family="Arial,sans-serif" font-weight="bold">
+   <rect x="15" y="12" width="36" height="36" rx="4"/>
+   <text x="33" y="40" text-anchor="middle" font-size="28" fill="#f6efdc">A</text>
+   <text x="65" y="31" font-size="25" letter-spacing="-.8" id="tapeTitle"></text>
+   <text x="66" y="49" font-size="13" id="tapeAuthor"></text>
+   <text x="463" y="36" text-anchor="end" font-size="27" letter-spacing="-1.5">C-60</text>
+   <path d="M403 43h60v4h-60z"/>
+  </g>
+  <path fill="currentColor" d="M0 61h480v43H0zM0 108h480v18H0zM0 130h480v10H0zM0 144h480v6H0z"/>
+  <rect x="50" y="53" width="380" height="106" rx="53" fill="#343330" stroke="#151413" stroke-width="2"/>
+  <rect x="54" y="57" width="372" height="98" rx="49" fill="url(#glass)" stroke="#726f66"/>
+  <rect x="158" y="83" width="164" height="46" rx="6" fill="#b3a892" stroke="#040404" stroke-width="5"/>
+  <path d="M159 84h56q5 22 0 44h-56zm162 0h-38q-5 22 0 44h38z" fill="#47352b"/>
+  <path d="M159 84h47q5 22 0 44h-47zm162 0h-28q-5 22 0 44h28z" fill="#161311"/>
+  <rect x="169" y="69" width="142" height="8" fill="url(#ticks)"/>
+  <text x="168" y="144" font-family="monospace" font-size="11" fill="#ccc6b7" xml:space="preserve">0         50       100</text>
+  <g transform="translate(106 106)"><use class="reel" href="#hub"/></g>
+  <g transform="translate(374 106)"><use class="reel" href="#hub"/></g>
+  <g font-family="monospace" font-size="13" font-weight="bold" fill="#272520">
+   <text x="16" y="182" id="heading"></text>
+   <text x="462" y="182" text-anchor="end">TYPE I  ▸▸</text>
+  </g>
+ </svg>
+ </div>
+ <div class="meter" aria-hidden="true">VU<canvas id="vu" width="800" height="48"></canvas>+3</div>
+ <div class="note">
+  <div class="row meta"><label for="takeaway">Your takeaway</label>
+   <button id="read" aria-haspopup="dialog"><svg width="15" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" aria-hidden="true"><path d="M8 3Q5 1 1 2v10q4-1 7 1 3-2 7-1V2Q11 1 8 3v10"/></svg>Read excerpt</button>
   </div>
- </article>
- <aside>
-  <section class="deck" id="deck" data-state="idle" aria-label="Debate recorder">
-   <i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
-   <div class="row"><span class="model">Debate Deck &nbsp; M–01</span><span class="status" role="status" id="status">Standby</span></div>
-   <svg class="tape" viewBox="0 0 480 191" aria-label="Cassette tape" role="img">
-    <defs>
-     <linearGradient id="label" x2="0" y2="1"><stop stop-color="#f2ebd6"/><stop offset="1" stop-color="#cfc6ae"/></linearGradient>
-     <linearGradient id="metal" x2=".9" y2=".5"><stop stop-color="#888882"/><stop offset=".5" stop-color="#eee9d7"/><stop offset="1" stop-color="#85847f"/></linearGradient>
-     <pattern id="ticks" width="10" height="8" patternUnits="userSpaceOnUse"><path d="M0 0v7" stroke="#d7cdb5" stroke-width="2"/></pattern>
-     <g id="hub">
-      <circle r="45" fill="#131313" stroke="#393936" stroke-width="2"/>
-      <circle r="40" stroke="#504d46" stroke-dasharray="1 2" stroke-width="5"/>
-      <circle r="35" fill="url(#metal)" stroke="#050505" stroke-width="3"/>
-      <circle r="26" fill="#202020" stroke="#fff9e7" stroke-width="2"/>
-      <circle r="22" fill="#181716" stroke="#e8e2d0" stroke-dasharray="10 13.04" stroke-width="10"/>
-      <circle r="11" fill="#080807" stroke="#4d4c49" stroke-width="3"/><circle r="5" fill="#353430"/>
-      <circle cy="-30" r="2.5" fill="#333"/>
-     </g>
-    </defs>
-    <rect x="1" y="1" width="478" height="189" rx="10" fill="url(#label)" stroke="#635f57" stroke-width="2"/>
-    <path fill="#cb4726" d="M2 57h476v18H2zM2 79h476v15H2zM2 98h476v11H2zM2 113h476v8H2zM2 125h476v5H2z"/>
-    <rect x="17" y="12" width="29" height="30" rx="3" fill="#242220"/>
-    <g font-family="monospace" font-weight="bold" fill="#272520">
-     <text x="24" y="35" font-size="24" fill="#eee9da">A</text>
-     <text x="61" y="32" font-size="16" font-style="italic" id="tapeTitle">Marginalia</text>
-     <path d="M59 40H385" stroke="#6d695e"/>
-     <text x="403" y="35" font-size="26" letter-spacing="-2">C–60</text>
-     <text x="16" y="174" font-size="12" letter-spacing="1.5">TYPE I  /  NORMAL</text>
-     <text x="334" y="174" font-size="12" letter-spacing="1.5">STEREO   ▷ ▷</text>
-    </g>
-    <rect x="47" y="45" width="386" height="108" rx="53" fill="#282724" stroke="#b0a792" stroke-width="3"/>
-    <rect x="53" y="51" width="374" height="96" rx="48" fill="#0e0d0b" stroke="#48463f"/>
-    <rect x="161" y="76" width="158" height="45" rx="5" fill="#99907f" stroke="#454441" stroke-width="4"/>
-    <path d="M162 77h51q5 22 0 43h-51zm156 0h-29q-6 22 0 43h29z" fill="#3b2921"/>
-    <path d="M162 77h40q5 22 0 43h-40zm156 0h-18q-6 22 0 43h18z" fill="#1a1614"/>
-    <path d="M101 143H379" stroke="#745342" stroke-width="2"/>
-    <rect x="178" y="64" width="125" height="7" fill="url(#ticks)"/>
-    <text x="179" y="136" font-family="monospace" font-size="10" fill="#ccc6b7" xml:space="preserve">0        50       100</text>
-    <g transform="translate(104 99)"><use class="reel" href="#hub"/></g>
-    <g transform="translate(376 99)"><use class="reel" href="#hub"/></g>
-    <path d="M162 189l10-28h136l10 28" fill="#292927" stroke="#767269" stroke-width="2"/>
-    <g fill="#0b0b0a" stroke="#514e49" stroke-width="2"><circle cx="188" cy="178" r="7"/><circle cx="292" cy="178" r="7"/><rect x="209" y="173" width="62" height="10" rx="3"/></g>
-   </svg>
-   <div class="meter" aria-hidden="true">VU<canvas id="vu" width="800" height="80"></canvas>+3</div>
+  <textarea id="takeaway" maxlength="2000" placeholder="Your takeaway from this chapter..."></textarea>
+ </div>
    <div class="controls">
-    <div id="persona">Debate persona</div>
+    <div id="persona">Persona</div>
     <div class="modes" id="modes" role="group" aria-labelledby="persona"></div>
     <div class="switches">
      <label>Language<select id="language"></select></label>
@@ -190,14 +219,23 @@ audio{width:100%;height:39px;margin-bottom:10px}
    </div>
    <button id="challenge" disabled><svg width="21" height="21" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M2 9v4m4.5-8v12M11 2v18m4.5-14v10M20 9v4"/></svg>CHALLENGE ME</button>
   </section>
-  <section class="slip">
-   <div class="row meta"><span>Rebuttal transcript</span><button hidden id="toggle">English</button><span id="latency">— ms</span></div>
-   <p id="transcript" class="empty" role="status">Press Challenge Me to hear the author question your takeaway.</p>
-   <audio id="audio" controls autoplay hidden aria-label="Spoken rebuttal"></audio>
-   <div class="chips"><span class="chip">Sarvam-M</span><span class="chip">Mayura</span><span class="chip">Bulbul v3</span><span class="chip">Document AI</span></div>
-  </section>
- </aside>
-</div>
+<section id="slip" hidden aria-label="Debate result">
+ <div class="slip">
+ <div class="stamp" id="stamp" hidden><div>Comprehension score<br><strong id="score"></strong></div><span>Blind spot<b id="tag"></b></span></div>
+ <div class="row meta"><span id="receiptTitle">Rebuttal</span><button hidden id="toggle">English</button></div>
+ <p id="transcript" role="status"></p>
+ <audio id="audio" controls autoplay hidden aria-label="Spoken rebuttal"></audio>
+ <span class="meta" id="latency"></span>
+ <div class="chips"><span class="chip">Sarvam-M</span><span class="chip">Mayura</span><span class="chip">Bulbul v3</span><span class="chip">Document AI</span></div>
+ <details><summary>History · <span id="count">0</span></summary><ol id="history" reversed></ol></details>
+ </div>
+</section>
+<dialog id="excerpt" aria-labelledby="title">
+ <div class="row"><h2 id="title"></h2><button id="close" aria-label="Close excerpt">×</button></div>
+ <div class="by"><span id="author"></span> <span id="source"></span></div>
+ <p id="hint"></p>
+ <section id="passage" aria-label="Chapter excerpt" tabindex="0"></section>
+</dialog>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -210,13 +248,21 @@ function meter(t = 0) {
   const playing = deck.dataset.state === 'playing';
   const active = deck.dataset.state !== 'idle' && !reduced.matches;
   if (playing && analyser) analyser.getByteFrequencyData(frequencies);
-  ctx.clearRect(0,0,800,80);
-  for (let i=0; i<80; i++) {
-    const signal = playing && analyser ? frequencies[i]/255 :
-      .5 + .26*Math.sin(i*.44+t*.008) + .21*Math.cos(i*1.15-t*.005);
-    const h = active ? 4+signal*72 : 4+Math.pow(Math.sin(i*.36)*Math.cos(i*.14),2)*32;
-    ctx.fillStyle = i>70 ? '#e76639' : '#ffb456';
-    ctx.fillRect(i*10,40-h/2,6,h);
+  ctx.clearRect(0,0,800,48);
+  for (let row=0;row<2;row++) {
+    let level = row ? 24 : 31;
+    if (active) {
+      if (playing && analyser) {
+        let energy = 0;
+        for (let i=0;i<64;i++) energy += frequencies[i+row*14];
+        level = energy/190;
+      } else level += 10*Math.sin(t*.007+row)+5*Math.sin(t*.017);
+    }
+    for (let i=0;i<50;i++) {
+      ctx.fillStyle = i>=42 ? '#fa5329' : i>=34 ? '#ff8c38' : '#ffbf61';
+      ctx.globalAlpha = i<level ? 1 : .16;
+      ctx.fillRect(i*16,4+row*23,12,17);
+    }
   }
   if (active) frame = requestAnimationFrame(meter);
 }
@@ -242,8 +288,8 @@ function enableMeter() {
   } catch { /* Keep the procedural meter if Web Audio is unavailable. */ }
 }
 audio.onplaying = () => state('playing','Playing');
-audio.onpause = () => { if (!busy) state('idle',audio.ended?'Finished':'Paused'); };
-audio.onended = () => state('idle','Finished');
+audio.onpause = () => { if (!busy) state('idle','Idle'); };
+audio.onended = () => state('idle','Idle');
 audio.onplay = () => context?.resume().catch(()=>{});
 function lock(value, label) {
   busy = value;
@@ -255,22 +301,30 @@ function chips(products=[]) {
     el.classList.toggle('used',products.some(p=>p.includes(['Sarvam-M','Mayura','Bulbul','Document AI'][i])));
   });
 }
-function reset(message) {
+function reset() {
   audio.pause();
   audio.removeAttribute('src');
   audio.load();
-  audio.hidden = $('toggle').hidden = true;
-  $('latency').textContent = '— ms';
+  audio.hidden = $('toggle').hidden = $('stamp').hidden = $('slip').hidden = true;
+  $('latency').textContent = '';
   $('transcript').lang = 'en';
-  $('transcript').className = 'empty';
-  $('transcript').textContent = message;
+  $('receiptTitle').textContent = 'Rebuttal';
   chips(chapter?.products_used);
-  state('idle','Standby');
+  state('idle','Idle');
+}
+function reveal() {
+  $('slip').hidden = false;
+  $('slip').scrollIntoView({block:'nearest',behavior:reduced.matches?'instant':'smooth'});
 }
 function errorMessage(error) {
+  $('receiptTitle').textContent = 'Recorder error';
   $('transcript').textContent = error.message;
   $('transcript').className = 'accent';
+  reveal();
 }
+$('read').onclick = () => $('excerpt').showModal();
+$('close').onclick = () => $('excerpt').close();
+const colors = ['#e45b32','#32735a','#395fc6'];
 function selectButton(group, selected) {
   for (const el of $(group).children) el.setAttribute('aria-pressed',el===selected);
 }
@@ -278,18 +332,25 @@ function read(book,button,index) {
   chapter = book;
   $('uploadStatus').textContent = '';
   selectButton('shelf',button);
-  $('accession').textContent = button ? 'Acc. № 026–0'+(index+1) : 'Personal copy';
   $('title').textContent = book.title;
   $('author').textContent = book.author;
-  $('source').textContent = button ? 'Chapter paraphrase' : book.source.replaceAll('_',' ');
-  $('source').title = book.heading || '';
-  $('tapeTitle').textContent = book.title.slice(0,31);
-  $('stamp').hidden = true;
+  $('source').textContent = button ? '· '+book.heading : book.source.replaceAll('_',' ');
+  const tape = deck.querySelector('.tape');
+  tape.style.color = colors[index] || '#93539f';
+  const title = $('tapeTitle');
+  title.textContent = book.title.length>26 ? book.title.slice(0,25)+'…' : book.title;
+  title.setAttribute('font-size','25');
+  if (title.getComputedTextLength()>325) title.setAttribute('font-size',25*325/title.getComputedTextLength());
+  $('tapeAuthor').textContent = book.author || 'Personal copy';
+  $('heading').textContent = book.heading || 'Uploaded chapter';
+  if (!reduced.matches) tape.animate([
+    {transform:'translateY(-35%) scale(.97)',opacity:0},
+    {transform:'translateY(0)',opacity:1}
+  ],{duration:270,easing:'cubic-bezier(.2,.8,.2,1)'});
   const page = $('passage');
   page.replaceChildren();
-  page.classList.toggle('upload',!button);
   note.value = book.takeaway || '';
-  $('hint').textContent = button ? 'Click a highlight to copy' : 'Up to 2,000 characters';
+  $('hint').textContent = button ? 'Select a highlight to use it as your takeaway.' : 'Write your takeaway on the deck after reading.';
   for (const paragraph of book.excerpt.split('\n\n')) {
     const p = document.createElement('p');
     let rest = paragraph;
@@ -300,7 +361,7 @@ function read(book,button,index) {
       mark.tabIndex = 0;
       mark.setAttribute('role','button');
       mark.textContent = line;
-      mark.onclick = () => { if (!busy) { note.value = line; note.focus(); } };
+      mark.onclick = () => { if (!busy) { $('excerpt').close(); note.value = line; note.focus(); } };
       mark.onkeydown = e => { if (['Enter',' '].includes(e.key)) { e.preventDefault(); mark.click(); } };
       p.append(rest.slice(0,at),mark);
       rest = rest.slice(at+line.length);
@@ -309,7 +370,7 @@ function read(book,button,index) {
     page.append(p);
   }
   page.scrollTop = 0;
-  reset('Press Challenge Me to hear the author question your takeaway.');
+  reset();
 }
 async function request(path,options) {
   const response = await fetch('/api/'+path,options);
@@ -320,8 +381,10 @@ async function request(path,options) {
 async function init() {
   try {
     const health = await request('health');
-    $('key').textContent = health.api_key_configured ? '● API key configured' : '○ API key missing';
+    $('key').textContent = health.api_key_configured ? 'API READY' : 'NO KEY';
+    $('key').classList.toggle('ready',health.api_key_configured);
     for (const [code,name] of Object.entries(health.supported_languages)) $('language').add(new Option(name,code));
+    $('language').value = 'ml-IN';
     for (const name of ['pooja','priya','ishita','ritu','shubh','ratan','mani']) {
       $('voice').add(new Option(name[0].toUpperCase()+name.slice(1),name));
     }
@@ -333,9 +396,9 @@ async function init() {
     }
     $('modes').firstChild.click();
     health.chapters.forEach((book,i) => {
-      const button = document.createElement('button'), author = document.createElement('span');
-      author.textContent = book.author;
-      button.append(book.title,author);
+      const button = document.createElement('button');
+      button.textContent = book.title.replace(/^The /,'');
+      button.style.setProperty('--tint',colors[i]);
       button.onclick = () => read(book,button,i);
       $('shelf').append(button);
     });
@@ -349,8 +412,8 @@ async function init() {
 async function upload(file) {
   if (!file || busy || !chapter) return;
   $('uploadStatus').textContent = 'Reading your chapter…';
-  reset('Reading your chapter…');
-  lock(true,'Reading');
+  reset();
+  lock(true,'Thinking');
   try {
     if (file.size>15*1024*1024) throw new Error('Choose a file up to 15 MiB.');
     const form = new FormData();
@@ -358,17 +421,17 @@ async function upload(file) {
     const data = await request('extract',{method:'POST',body:form});
     read({...data,title:data.filename.replace(/\.[^.]+$/,''),author:'',excerpt:data.text});
   } catch(error) {
-    $('uploadStatus').textContent = error.message;
+    $('uploadStatus').textContent = '';
     errorMessage(error);
-  } finally { lock(false,'Standby'); }
+  } finally { lock(false,'Idle'); }
 }
 $('drop').onclick = () => $('file').click();
 $('file').onchange = e => { upload(e.target.files[0]); e.target.value=''; };
-$('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('drag'); };
-$('drop').ondragleave = () => $('drop').classList.remove('drag');
-$('drop').ondrop = e => {
+deck.ondragover = e => { e.preventDefault(); deck.classList.add('drag'); };
+deck.ondragleave = e => { if (!deck.contains(e.relatedTarget)) deck.classList.remove('drag'); };
+deck.ondrop = e => {
   e.preventDefault();
-  $('drop').classList.remove('drag');
+  deck.classList.remove('drag');
   upload(e.dataTransfer.files[0]);
 };
 function transcript() {
@@ -380,12 +443,14 @@ function transcript() {
 }
 $('toggle').onclick = () => { english=!english; transcript(); };
 $('challenge').onclick = async () => {
-  if (!note.value.trim()) { note.focus(); note.placeholder='Write your takeaway first…'; return; }
+  if (!note.value.trim()) { note.value = ''; note.focus(); note.placeholder='Write your takeaway first…'; return; }
+  reset();
+  if (!$('key').classList.contains('ready')) {
+    errorMessage(new Error('Set SARVAM_API_KEY on the server and reload to start a debate.'));
+    return;
+  }
   enableMeter();
-  reset('Looking for a blind spot in your reading…');
   lock(true,'Thinking');
-  $('transcript').scrollIntoView({block:'nearest',behavior:reduced.matches?'instant':'smooth'});
-  $('stamp').hidden = true;
   const payload = {book_title:chapter.title,author:chapter.author,chapter_excerpt:chapter.excerpt,
     user_takeaway:note.value,mode,target_language:$('language').value,speaker:$('voice').value};
   try {
@@ -404,10 +469,11 @@ $('challenge').onclick = async () => {
     $('history').prepend(entry);
     $('count').textContent = $('history').childElementCount;
     audio.hidden = false;
+    reveal();
     audio.src = 'data:audio/wav;base64,'+result.audio_base64;
     audio.play().catch(()=>{}); // Native controls remain usable if autoplay is blocked.
   } catch(error) { errorMessage(error); }
-  finally { lock(false,'Standby'); }
+  finally { lock(false,'Idle'); }
 };
 init();
 </script>
