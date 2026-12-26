@@ -3,233 +3,413 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VaaniBridge · Family voice messages</title>
+<title>Marginalia · Author-Debate Voice Companion</title>
+<link rel="icon" href="data:,">
 <style>
-* { box-sizing:border-box }
-:root { color-scheme:dark; --muted:#b1b1c9; --line:#38394f; --accent:#c3acff }
-body {
-  margin:0; min-height:100vh; color:#faf9ff; font:16px/1.5 system-ui,sans-serif;
-  background:radial-gradient(ellipse at 78% 10%,#362457 0,transparent 48%),
-             radial-gradient(ellipse at 12% 100%,#162543,transparent 45%),#0e0f1c;
+*{box-sizing:border-box}
+:root{
+ --paper:#F6F1E7;--ink:#171512;--red:#C84B31;--line:#bdb5a6;--gray:#635d53;
+ --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+ --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+ --grain:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.79' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' opacity='.13' filter='url(%23n)' d='M0 0H160V160H0Z'/%3E%3C/svg%3E");
 }
-main { width:min(1100px,92%); margin:auto; padding:26px 0 }
-header,.row,.brand,.chips,.hero,.languages { display:flex; align-items:center; gap:12px }
-header,.row,.hero { justify-content:space-between }
-header { padding-bottom:22px; border-bottom:1px solid var(--line) }
-.brand { font-size:23px; font-weight:750; letter-spacing:-1px }
-.logo { background:linear-gradient(125deg,#a181ff,#6238ed); border-radius:13px; padding:7px }
-small,label,.metric { color:var(--muted); font-size:14px }
-.badge,.chip { display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:550 }
-.badge:before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; box-shadow:0 0 10px currentColor }
-.badge { color:#72e7c1 }
-[data-tone="busy"] { color:#f9ce88 }
-[data-tone="error"],#error { color:#ffacb9 }
-.hero { margin:32px 0 28px }
-h1 { font-size:clamp(34px,4.1vw,56px); line-height:1.15; letter-spacing:-.05em; margin:0 0 10px }
-em { color:var(--accent); font-family:Georgia,serif; font-weight:500 }
-p { margin:0; color:var(--muted) }
-.wave { display:flex; align-items:center; gap:5px; height:92px; margin-right:2%; color:#daaeff }
-.wave i { background:linear-gradient(#f9acdc,#927aff); width:4px; border-radius:8px }
-.wave svg { margin:0 7px }
-.grid { display:grid; grid-template-columns:1fr 1fr; gap:22px }
-.card {
-  min-width:0; background:linear-gradient(135deg,#202136ee,#191a2bee);
-  border:1px solid var(--line); border-radius:24px; padding:26px;
-  box-shadow:0 18px 48px #06061438; display:flex; flex-direction:column; gap:20px
-}
-.result { background:linear-gradient(135deg,#302648,#1a1a31 75%); border-color:#544172 }
-h2 { margin:0; font-size:20px; letter-spacing:-.5px }
-label { display:block; font-weight:550 }
-.languages label { flex:1; min-width:0 }
-button,textarea,select { font:inherit; color:inherit }
-textarea,select { display:block; width:100%; border-radius:12px; background:#121426; border:1px solid #42435c; padding:12px }
-select { margin-top:7px; font-size:14px; color:white; cursor:pointer; text-overflow:ellipsis }
-textarea { height:140px; resize:vertical; line-height:1.65; padding:16px; font-size:17px }
-:focus-visible { outline:3px solid var(--accent); outline-offset:3px }
-button { cursor:pointer; border:0; font-weight:650 }
-button:hover { filter:brightness(1.13) }
-button:disabled { cursor:wait; opacity:.65 }
-#swap { background:#383651; color:#d7c7ff; border-radius:50%; width:38px; height:38px; margin-top:28px; font-size:22px }
-#submit { border-radius:13px; padding:16px 8px; background:linear-gradient(105deg,#7946ed,#5b46d9); box-shadow:0 6px 20px #5c35ee30 }
-#submit svg { vertical-align:middle; margin-right:7px }
-#output { flex:1; min-height:140px; max-height:230px; overflow:auto; white-space:pre-wrap;
-  overflow-wrap:anywhere; font:500 24px/1.75 system-ui,"Noto Sans Malayalam","Noto Sans Devanagari",sans-serif }
-#output.empty { display:grid; place-content:center; text-align:center; color:var(--muted); font-size:16px }
-#output.empty:before { content:"അ  ·  अ  ·  அ"; font-size:36px; color:#bc9bf2; margin-bottom:8px }
-audio { display:block; width:100%; height:48px; margin-top:12px }
-.playback { border-top:1px solid #45415c; padding-top:18px }
-.chips { flex-wrap:wrap; gap:8px }
-.chip { color:#dbcaff; background:#a783ff18; border:1px solid #ac92ff42; padding:5px 11px; border-radius:20px }
-
-#error { white-space:pre-wrap; overflow-wrap:anywhere; max-height:160px; overflow:auto; font-size:14px }
-@media(max-width:940px) {
-  .wave { display:none }
-  .card { padding:20px; gap:16px }
-  .languages { gap:6px }
-}
-@media(max-width:800px) {
-  .grid { grid-template-columns:1fr }
-  main { max-width:570px; padding:16px 0 }
-  .hero { margin:24px 0 }
-  .brand { font-size:19px; gap:7px }
-  .badge { font-size:12px }
-  header .badge { max-width:125px }
-  .badge:before { flex-shrink:0 }
-  textarea { height:165px }
-  #submit { font-size:15px }
-}
+body{margin:0;background:var(--grain),var(--paper);color:var(--ink);font:18px var(--serif)}
+main{width:min(1290px,92%);margin:auto;padding:25px 0 50px}
+.row,header,.brand,.tools,.status{display:flex;align-items:center;gap:12px}
+.row,header{justify-content:space-between}
+header{border-bottom:4px double;padding-bottom:18px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font-size:clamp(40px,4vw,60px);line-height:1;letter-spacing:-.055em;font-weight:normal}
+.brand svg{width:46px;color:var(--red)}
+small,.meta,.badge,.key,.deck,.stamp,.chip,summary{font: bold 11px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.brand small{align-self:end;margin-bottom:5px;color:#a43a24}
+.badge{border:1px solid;padding:6px 10px}
+.key{color:var(--gray);font-weight:normal;letter-spacing:.04em}
+.desk{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(430px,1fr);gap:clamp(26px,4vw,65px);margin-top:29px}
+article,aside,.controls label{min-width:0}
+button,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{background:none;padding:0;border:0}
+button:disabled,select:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid #328dc6;outline-offset:3px}
+[hidden]{display:none!important}
+.meta{color:var(--gray)}
+#shelf{display:grid;grid-template-columns:1fr 1fr 1.38fr;gap:9px;margin:10px 0}
+#shelf button{text-align:left;padding:10px 7px 10px 17px;background:linear-gradient(90deg,#0001,transparent 6px,#0002 7px,transparent 8px),#eee8dc;
+ border:1px solid #c1b9ab;border-radius:4px 2px 2px 4px;font:bold 16px/1.15 var(--serif);box-shadow:0 2px 0 #fff9,0 3px 0 #44321d33}
+#shelf span{display:block;font:italic 14px var(--serif);margin-top:4px}
+#shelf [aria-pressed=true]{background-color:#ae402a;color:white;border-color:#892b1c}
+#shelf button:hover,.drop:hover,.drag{transform:translateY(-1px);border-color:var(--red);color:#a33823}
+.drop{width:100%;border:1px dashed #a29988;padding:9px;font:12px var(--mono);color:#524b42}
+.drop svg{vertical-align:middle;margin-right:8px}
+.page{position:relative;margin:26px 0 0;padding:0 0 0 clamp(22px,3vw,46px);border-left:1px solid var(--red)}
+.page:before{content:"¶";position:absolute;left:-9px;top:1px;background:var(--paper);color:var(--red);padding:5px 0;font:22px var(--serif)}
+h2{font-size:clamp(34px,3.6vw,52px);font-weight:normal;line-height:1.08;letter-spacing:-.04em;overflow-wrap:anywhere}
+.by{font:italic 19px var(--serif);margin-top:6px}
+#passage{font-size:clamp(17px,1.42vw,21px);line-height:1.47;margin:19px 0 22px;overflow-wrap:anywhere;white-space:pre-wrap}
+#passage.upload{max-height:440px;overflow:auto;padding-right:10px}
+#passage p+p{margin-top:.65em}
+#passage p:first-child:first-letter{float:left;font:3.36em/.82 var(--serif);padding:6px 7px 0 0}
+mark{background:linear-gradient(176deg,transparent 5%,#f0cf7585 6% 93%,transparent 94%);box-shadow:inset 0 -1px #c89a3a;cursor:pointer;color:inherit}
+mark:hover{background:#f1cc76}
+.note{border-top:1px solid var(--line);padding-top:15px}
+.note label,.accent{color:#a33722}
+textarea{display:block;width:100%;resize:vertical;border:none;background:repeating-linear-gradient(transparent 0 29px,#8d847558 29px 30px);font:italic 20px/30px var(--serif);margin:8px 0 0;padding:0;height:94px}
+.stamp{margin:18px 0;padding:12px;border:2px solid;transform:rotate(-1deg);color:#9e3927;display:flex;gap:16px;align-items:center}
+.stamp strong{font-size:34px}
+.stamp span{border-left:1px solid;padding-left:16px}
+summary{cursor:pointer;padding:14px 0;border-block:1px solid var(--line);color:var(--gray)}
+ol{padding-left:25px;font-size:16px;overflow-wrap:anywhere}
+li{margin:12px 0}
+.deck{position:relative;padding:25px 29px 32px;background:var(--grain),linear-gradient(120deg,#343331,#1E1C1A 62%,#252421);color:#eeeae0;
+ border:2px solid #181715;border-radius:21px;box-shadow:inset 0 2px 1px #ffffff42,inset 0 -3px 4px #0009,0 5px #131210,0 12px 16px #382e2040,0 25px 35px #31211126}
+.screw{width:10px;height:10px;position:absolute;top:12px;left:12px;border-radius:50%;background:linear-gradient(135deg,#888,#444 42%,#151515 44% 56%,#777 60%,#333);box-shadow:0 -1px 2px 1px #000,0 1px 1px #fff5}
+.screw:nth-child(even){left:auto;right:12px;transform:rotate(80deg)}
+.screw:nth-child(n+3){top:auto;bottom:12px}
+.model{font:bold 15px Arial,sans-serif;letter-spacing:.09em}
+.model:before{content:"";display:inline-block;width:24px;height:14px;background:repeating-linear-gradient(90deg,#ec633d 0 4px,transparent 4px 6px);transform:skew(-20deg);margin-right:10px;vertical-align:-1px}
+.status{gap:8px;color:#edddc6}
+.status:before,.modes [aria-pressed=true]:before{content:"";width:8px;height:8px;background:#ffb341;border-radius:50%;box-shadow:0 0 0 3px #151310,0 0 11px #ffaf31,inset 0 1px #fff}
+[data-state=playing] .status:before{background:#7ff799;box-shadow:0 0 10px #6aff8b}
+[data-state=thinking] .status:before{animation:blink .7s infinite alternate}
+@keyframes blink{to{opacity:.2}}
+.tape{display:block;width:100%;margin:18px 0 13px;border:7px solid #121110;border-radius:12px;background:#131210;box-shadow:0 1px 1px #fff4,0 -1px 2px #000}
+.reel{transform-box:fill-box;transform-origin:center}
+.deck:not([data-state=idle]) .reel{animation:turn 2.7s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.meter{background:#120f0b;border-radius:6px;box-shadow:inset 0 2px 5px #000,0 1px #ffffff36;padding:7px 12px;display:flex;align-items:center;gap:14px;color:#ffbe6a}
+canvas{width:100%;min-width:0;height:38px}
+.controls{color:#c6c0b5;margin-top:19px}
+.modes,.switches{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.modes{background:#151412;padding:4px;border-radius:7px;margin-top:7px}
+.modes button,select{background:linear-gradient(#464440,#353431);border-radius:4px;color:#eeeae0;box-shadow:inset 0 1px #fff3,0 2px 3px #000a;font:600 13px/1.2 Arial,sans-serif;padding:11px 9px}
+.modes button:hover,select:hover{filter:brightness(1.14)}
+.modes [aria-pressed=true]{color:#211f19;background:linear-gradient(#f4ecda,#d5cbb8);box-shadow:inset 0 2px 4px #63543566;position:relative}
+.modes [aria-pressed=true]:before{display:block;position:absolute;top:5px;left:6px;width:5px;height:5px;background:#c34423;box-shadow:0 0 1px #552817}
+.switches{grid-template-columns:1fr 1fr;gap:14px;margin:15px 0 21px}
+select{display:block;margin-top:6px;width:100%;border:2px solid #151412;font-size:15px;padding:10px;color-scheme:dark;background-color:#353431}
+#challenge{width:100%;border:1px solid #84200e;border-radius:8px;height:61px;
+ background:linear-gradient(#eb603d,#c84628);box-shadow:inset 0 2px #ffffff57,0 5px #862810,0 7px 0 2px #100e0d,0 10px 12px #0007;
+ color:#fff9ef;font:900 17px Arial,sans-serif;letter-spacing:.12em;text-shadow:0 1px #6d2410;
+ transition:transform 220ms cubic-bezier(.34,1.56,.64,1),box-shadow .22s}
+#challenge:hover{filter:brightness(1.08)}
+#challenge:active,#challenge:disabled{transform:translateY(5px);box-shadow:inset 0 3px 6px #0005,0 2px 0 2px #100e0d}
+#challenge svg{margin-right:12px;vertical-align:-4px}
+.slip{width:95%;margin:4px auto 0;padding:26px 22px 17px;background:var(--grain),#fcf8ee;box-shadow:0 2px 3px #55361928,0 8px 24px #381f1212}
+#toggle{border-bottom:1px solid;color:#99351e}
+#transcript{font-size:19px;line-height:1.52;margin:12px 0;overflow-wrap:anywhere}
+.empty{font-style:italic;color:var(--gray)}
+audio{width:100%;height:39px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;border-top:1px dashed var(--line);padding-top:11px}
+.chip{padding:3px 5px;border:1px solid #c7bdac;font-size:10px;letter-spacing:.03em;color:var(--gray)}
+.chip.used{background:#333128;color:#fff}
+@media(max-width:1000px){.desk{grid-template-columns:1fr 400px;gap:22px}.deck{padding:24px 20px 30px}.tools{flex-wrap:wrap}#shelf button{font-size:14px}.modes button{padding-inline:7px}}
+@media(max-width:850px){main{max-width:630px;padding-top:18px}.desk{grid-template-columns:1fr}.brand svg{width:36px}.tools{width:100%;justify-content:space-between}.page{padding-left:19px}.key,.badge,.meta{font-size:10px}.badge{padding:4px}.deck{padding-inline:17px}.model{font-size:13px}.modes button{font-size:12px}.slip{padding-inline:14px}#shelf{gap:5px}#shelf span{font-size:12px}#shelf button{padding-left:12px}.drop{font-size:11px}.row{flex-wrap:wrap;gap:6px}.note .meta{letter-spacing:.04em}}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <div class="brand">
-      <svg class="logo" width="42" height="42" viewBox="0 0 28 28" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
-        <path d="M3 12v4m5.5-9v14M14 3v22m5.5-17v12M25 12v4"/>
-      </svg>VaaniBridge
-    </div>
-    <span class="badge" id="key" data-tone="busy" role="status">Checking API key…</span>
-  </header>
-  <div class="hero">
-    <div>
-      <h1>A message for <em>Amma</em></h1>
-      <p>Family messages, in Amma’s language — powered by Sarvam AI</p>
-    </div>
-    <div class="wave" aria-hidden="true">
-      <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-        <path d="M12 21 3.5 12.5C-2 6.5 6-1 12 6c6-7 14 .5 8.5 6.5Z"/>
-      </svg>
-    </div>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 50 46" fill="currentColor" aria-hidden="true"><path d="M1 7q13 0 22 8v29Q12 36 1 36zm48 0q-13 0-22 8v29q11-8 22-8zM9 1q10 1 15 8v4Q17 6 9 5zm32 0Q31 2 26 9v4q7-7 15-8z"/></svg>
+  <h1>Marginalia</h1><small>· Vol. I</small>
+ </div>
+ <div class="tools"><span class="badge">Track 01 · Read More Books</span><span class="key" id="key" role="status">Checking API key…</span></div>
+</header>
+<div class="desk">
+ <article>
+  <div class="row meta"><span>Reading shelf</span><span id="accession"></span></div>
+  <nav id="shelf" aria-label="Preloaded chapters"></nav>
+  <input type="file" id="file" accept=".txt,.pdf,.md" hidden>
+  <button id="drop" class="drop"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 11v4h13v-4M8.5 12V2m-5 5 5-5 5 5"/></svg>Drop a chapter or <u>browse files</u> · PDF / TXT / MD</button>
+  <p class="meta" id="uploadStatus" role="status"></p>
+  <div class="page">
+   <h2 id="title"></h2>
+   <div class="row by"><span id="author"></span><span class="meta" id="source"></span></div>
+   <section id="passage" aria-label="Chapter excerpt"></section>
+   <div class="note">
+    <div class="row meta"><label for="takeaway">✎ Your takeaway</label><span id="hint">Click a highlight to copy</span></div>
+    <textarea id="takeaway" maxlength="2000" placeholder="What do you think the author is arguing?"></textarea>
+   </div>
+   <div class="stamp" id="stamp" hidden><div>Comprehension score<br><strong id="score"></strong></div><span>Blind spot detected<br><b id="tag"></b></span></div>
+   <details><summary>Debate history · <span id="count">0</span></summary><ol id="history" reversed></ol></details>
   </div>
-  <div class="grid">
-    <form class="card" id="form">
-      <div class="row"><h2><label for="text" style="font:inherit;color:inherit">Your message</label></h2><small id="count"></small></div>
-      <textarea id="text" maxlength="1000" required>Hi Amma, I reached Kochi safely! Don't forget your evening blood pressure tablet — I'll call you at 8 PM.</textarea>
-      <div class="languages">
-        <label>From<select id="source" required></select></label>
-        <button id="swap" type="button" aria-label="Swap languages" title="Swap languages">⇄</button>
-        <label>To<select id="target" required></select></label>
-      </div>
-      <label>Speaker<select id="speaker" required></select></label>
-      <button id="submit" disabled>
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8v4m4-8v12m4-14v16m4-12v8m4-6v4"/></svg>
-        Translate &amp; Speak with Sarvam AI
-      </button>
-    </form>
-    <section class="card result">
-      <div class="row"><h2>Translation</h2><span class="badge" id="status" role="status">Ready</span></div>
-      <div id="output" class="empty" aria-live="polite">Your translation will appear here</div>
-      <div id="error" role="alert" hidden></div>
-      <div class="playback">
-        <div class="row"><strong id="voice">Voice message</strong><span class="metric" id="latency">Latency: —</span></div>
-        <audio id="audio" controls autoplay aria-label="Spoken message"></audio>
-      </div>
-      <div>
-        <div id="chips" class="chips"><span class="chip">Mayura Translate</span><span class="chip">Bulbul TTS</span></div>
-
-      </div>
-    </section>
-  </div>
+ </article>
+ <aside>
+  <section class="deck" id="deck" data-state="idle" aria-label="Debate recorder">
+   <i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i>
+   <div class="row"><span class="model">Debate Deck &nbsp; M–01</span><span class="status" role="status" id="status">Standby</span></div>
+   <svg class="tape" viewBox="0 0 480 191" aria-label="Cassette tape" role="img">
+    <defs>
+     <linearGradient id="label" x2="0" y2="1"><stop stop-color="#f2ebd6"/><stop offset="1" stop-color="#cfc6ae"/></linearGradient>
+     <linearGradient id="metal" x2=".9" y2=".5"><stop stop-color="#888882"/><stop offset=".5" stop-color="#eee9d7"/><stop offset="1" stop-color="#85847f"/></linearGradient>
+     <pattern id="ticks" width="10" height="8" patternUnits="userSpaceOnUse"><path d="M0 0v7" stroke="#d7cdb5" stroke-width="2"/></pattern>
+     <g id="hub">
+      <circle r="45" fill="#131313" stroke="#393936" stroke-width="2"/>
+      <circle r="40" stroke="#504d46" stroke-dasharray="1 2" stroke-width="5"/>
+      <circle r="35" fill="url(#metal)" stroke="#050505" stroke-width="3"/>
+      <circle r="26" fill="#202020" stroke="#fff9e7" stroke-width="2"/>
+      <circle r="22" fill="#181716" stroke="#e8e2d0" stroke-dasharray="10 13.04" stroke-width="10"/>
+      <circle r="11" fill="#080807" stroke="#4d4c49" stroke-width="3"/><circle r="5" fill="#353430"/>
+      <circle cy="-30" r="2.5" fill="#333"/>
+     </g>
+    </defs>
+    <rect x="1" y="1" width="478" height="189" rx="10" fill="url(#label)" stroke="#635f57" stroke-width="2"/>
+    <path fill="#cb4726" d="M2 57h476v18H2zM2 79h476v15H2zM2 98h476v11H2zM2 113h476v8H2zM2 125h476v5H2z"/>
+    <rect x="17" y="12" width="29" height="30" rx="3" fill="#242220"/>
+    <g font-family="monospace" font-weight="bold" fill="#272520">
+     <text x="24" y="35" font-size="24" fill="#eee9da">A</text>
+     <text x="61" y="32" font-size="16" font-style="italic" id="tapeTitle">Marginalia</text>
+     <path d="M59 40H385" stroke="#6d695e"/>
+     <text x="403" y="35" font-size="26" letter-spacing="-2">C–60</text>
+     <text x="16" y="174" font-size="12" letter-spacing="1.5">TYPE I  /  NORMAL</text>
+     <text x="334" y="174" font-size="12" letter-spacing="1.5">STEREO   ▷ ▷</text>
+    </g>
+    <rect x="47" y="45" width="386" height="108" rx="53" fill="#282724" stroke="#b0a792" stroke-width="3"/>
+    <rect x="53" y="51" width="374" height="96" rx="48" fill="#0e0d0b" stroke="#48463f"/>
+    <rect x="161" y="76" width="158" height="45" rx="5" fill="#99907f" stroke="#454441" stroke-width="4"/>
+    <path d="M162 77h51q5 22 0 43h-51zm156 0h-29q-6 22 0 43h29z" fill="#3b2921"/>
+    <path d="M162 77h40q5 22 0 43h-40zm156 0h-18q-6 22 0 43h18z" fill="#1a1614"/>
+    <path d="M101 143H379" stroke="#745342" stroke-width="2"/>
+    <rect x="178" y="64" width="125" height="7" fill="url(#ticks)"/>
+    <text x="179" y="136" font-family="monospace" font-size="10" fill="#ccc6b7" xml:space="preserve">0        50       100</text>
+    <g transform="translate(104 99)"><use class="reel" href="#hub"/></g>
+    <g transform="translate(376 99)"><use class="reel" href="#hub"/></g>
+    <path d="M162 189l10-28h136l10 28" fill="#292927" stroke="#767269" stroke-width="2"/>
+    <g fill="#0b0b0a" stroke="#514e49" stroke-width="2"><circle cx="188" cy="178" r="7"/><circle cx="292" cy="178" r="7"/><rect x="209" y="173" width="62" height="10" rx="3"/></g>
+   </svg>
+   <div class="meter" aria-hidden="true">VU<canvas id="vu" width="800" height="80"></canvas>+3</div>
+   <div class="controls">
+    <div id="persona">Debate persona</div>
+    <div class="modes" id="modes" role="group" aria-labelledby="persona"></div>
+    <div class="switches">
+     <label>Language<select id="language"></select></label>
+     <label>Voice<select id="voice"></select></label>
+    </div>
+   </div>
+   <button id="challenge" disabled><svg width="21" height="21" viewBox="0 0 22 22" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M2 9v4m4.5-8v12M11 2v18m4.5-14v10M20 9v4"/></svg>CHALLENGE ME</button>
+  </section>
+  <section class="slip">
+   <div class="row meta"><span>Rebuttal transcript</span><button hidden id="toggle">English</button><span id="latency">— ms</span></div>
+   <p id="transcript" class="empty" role="status">Press Challenge Me to hear the author question your takeaway.</p>
+   <audio id="audio" controls autoplay hidden aria-label="Spoken rebuttal"></audio>
+   <div class="chips"><span class="chip">Sarvam-M</span><span class="chip">Mayura</span><span class="chip">Bulbul v3</span><span class="chip">Document AI</span></div>
+  </section>
+ </aside>
+</div>
 </main>
 <script>
 const $ = id => document.getElementById(id);
-const message = $('text'), source = $('source'), target = $('target'), speaker = $('speaker');
-const output = $('output'), audio = $('audio'), submit = $('submit');
-const wave = document.querySelector('.wave');
-for (const height of [38,64,90,53,28,41,75,48,23,36,57,30,17,27,12,7]) {
-  const bar = document.createElement('i');
-  bar.style.height = height + '%';
-  wave.append(bar);
-  wave.prepend(bar.cloneNode());
-}
-function badge(id, text, tone = '') {
-  $(id).textContent = text;
-  $(id).dataset.tone = tone;
-}
-function showError(error) {
-  badge('status', 'Error', 'error');
-  $('error').textContent = error.message;
-  $('error').hidden = false;
-}
-function count() {
-  $('count').textContent = message.value.length + ' / 1000';
-}
-message.oninput = count;
-count();
-$('swap').onclick = () => {
-  [source.value, target.value] = [target.value, source.value];
-};
-async function loadOptions() {
-  try {
-    const response = await fetch('/api/health');
-    if (!response.ok) throw new Error('Could not load language options. Reload to retry.');
-    const health = await response.json();
-    for (const [code, name] of Object.entries(health.supported_languages)) {
-      for (const select of [source, target]) select.add(new Option(name + ' · ' + code, code));
-    }
-    source.value = 'en-IN';
-    target.value = 'ml-IN';
-    for (const name of health.speakers) {
-      const voice = health.speaker_mapping[name];
-      const label = voice ? `${name} (Bulbul v3 voice: ${voice})` : name;
-      speaker.add(new Option(label, name));
-    }
-    if (health.sarvam_api_key_configured) badge('key', 'API key configured');
-    else badge('key', 'API key missing', 'error');
-    submit.disabled = false;
-  } catch (error) {
-    badge('key', 'Server unavailable', 'error');
-    showError(error);
+const audio = $('audio'), note = $('takeaway'), deck = $('deck'), canvas = $('vu');
+const ctx = canvas.getContext('2d'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let chapter, mode = 'skeptical_author', busy = false, result, english;
+let context, analyser, frequencies, frame;
+
+function meter(t = 0) {
+  const playing = deck.dataset.state === 'playing';
+  const active = deck.dataset.state !== 'idle' && !reduced.matches;
+  if (playing && analyser) analyser.getByteFrequencyData(frequencies);
+  ctx.clearRect(0,0,800,80);
+  for (let i=0; i<80; i++) {
+    const signal = playing && analyser ? frequencies[i]/255 :
+      .5 + .26*Math.sin(i*.44+t*.008) + .21*Math.cos(i*1.15-t*.005);
+    const h = active ? 4+signal*72 : 4+Math.pow(Math.sin(i*.36)*Math.cos(i*.14),2)*32;
+    ctx.fillStyle = i>70 ? '#e76639' : '#ffb456';
+    ctx.fillRect(i*10,40-h/2,6,h);
   }
+  if (active) frame = requestAnimationFrame(meter);
 }
-$('form').onsubmit = async event => {
-  event.preventDefault();
-  submit.disabled = true;
-  badge('status', 'Calling Sarvam AI…', 'busy');
-  $('error').hidden = true;
-  $('latency').textContent = 'Latency: —';
-  $('voice').textContent = 'Voice message';
-  $('chips').replaceChildren();
-  output.removeAttribute('lang');
+function state(name, label) {
+  deck.dataset.state = name;
+  $('status').textContent = label;
+  cancelAnimationFrame(frame);
+  meter();
+}
+reduced.onchange = () => state(deck.dataset.state,$('status').textContent);
+function enableMeter() {
+  try {
+    if (!context && window.AudioContext) {
+      context = new AudioContext();
+      const node = context.createAnalyser();
+      node.fftSize = 512;
+      frequencies = new Uint8Array(node.frequencyBinCount);
+      node.connect(context.destination);
+      context.createMediaElementSource(audio).connect(node);
+      analyser = node;
+    }
+    context?.resume().catch(()=>{});
+  } catch { /* Keep the procedural meter if Web Audio is unavailable. */ }
+}
+audio.onplaying = () => state('playing','Playing');
+audio.onpause = () => { if (!busy) state('idle',audio.ended?'Finished':'Paused'); };
+audio.onended = () => state('idle','Finished');
+audio.onplay = () => context?.resume().catch(()=>{});
+function lock(value, label) {
+  busy = value;
+  document.querySelectorAll('button,select,textarea').forEach(el => el.disabled=value);
+  state(value?'thinking':'idle',label);
+}
+function chips(products=[]) {
+  document.querySelectorAll('.chip').forEach((el,i) => {
+    el.classList.toggle('used',products.some(p=>p.includes(['Sarvam-M','Mayura','Bulbul','Document AI'][i])));
+  });
+}
+function reset(message) {
+  audio.pause();
   audio.removeAttribute('src');
   audio.load();
-  output.className = 'empty';
-  output.textContent = 'Preparing your voice message…';
-  const payload = {text:message.value, source_language:source.value,
-                   target_language:target.value, speaker:speaker.value};
-  try {
-    const response = await fetch('/api/demo', {
-      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
-    });
-    const result = await response.json();
-    if (!response.ok) {
-      const detail = result.upstream_status ? result.endpoint + ' · HTTP ' + result.upstream_status : '';
-      throw new Error([result.error, detail, result.upstream_body].filter(Boolean).join('\n'));
+  audio.hidden = $('toggle').hidden = true;
+  $('latency').textContent = '— ms';
+  $('transcript').lang = 'en';
+  $('transcript').className = 'empty';
+  $('transcript').textContent = message;
+  chips(chapter?.products_used);
+  state('idle','Standby');
+}
+function errorMessage(error) {
+  $('transcript').textContent = error.message;
+  $('transcript').className = 'accent';
+}
+function selectButton(group, selected) {
+  for (const el of $(group).children) el.setAttribute('aria-pressed',el===selected);
+}
+function read(book,button,index) {
+  chapter = book;
+  $('uploadStatus').textContent = '';
+  selectButton('shelf',button);
+  $('accession').textContent = button ? 'Acc. № 026–0'+(index+1) : 'Personal copy';
+  $('title').textContent = book.title;
+  $('author').textContent = book.author;
+  $('source').textContent = button ? 'Chapter paraphrase' : book.source.replaceAll('_',' ');
+  $('source').title = book.heading || '';
+  $('tapeTitle').textContent = book.title.slice(0,31);
+  $('stamp').hidden = true;
+  const page = $('passage');
+  page.replaceChildren();
+  page.classList.toggle('upload',!button);
+  note.value = book.takeaway || '';
+  $('hint').textContent = button ? 'Click a highlight to copy' : 'Up to 2,000 characters';
+  for (const paragraph of book.excerpt.split('\n\n')) {
+    const p = document.createElement('p');
+    let rest = paragraph;
+    for (const line of book.highlights || []) {
+      const at = rest.indexOf(line);
+      if (at<0) continue;
+      const mark = document.createElement('mark');
+      mark.tabIndex = 0;
+      mark.setAttribute('role','button');
+      mark.textContent = line;
+      mark.onclick = () => { if (!busy) { note.value = line; note.focus(); } };
+      mark.onkeydown = e => { if (['Enter',' '].includes(e.key)) { e.preventDefault(); mark.click(); } };
+      p.append(rest.slice(0,at),mark);
+      rest = rest.slice(at+line.length);
     }
-    output.className = '';
-    output.lang = result.target_language;
-    output.textContent = result.translated_text;
-    $('latency').textContent = 'Latency: ' + result.latency_ms + ' ms';
-    const suffix = result.requested_speaker === result.speaker ? '' : ` (for ${result.requested_speaker})`;
-    $('voice').textContent = result.target_language + ' · ' + result.speaker + suffix;
-    for (const product of result.products_used) {
-      const chip = document.createElement('span');
-      chip.className = 'chip';
-      chip.textContent = product;
-      $('chips').append(chip);
-    }
-    audio.src = 'data:audio/wav;base64,' + result.audio_base64;
-    audio.play().catch(() => {}); // Manual controls remain available if autoplay is blocked.
-    badge('key', 'API key configured');
-    badge('status', 'Done');
-  } catch (error) {
-    output.textContent = 'No voice message yet';
-    showError(error);
-  } finally {
-    submit.disabled = false;
+    p.append(rest);
+    page.append(p);
   }
+  page.scrollTop = 0;
+  reset('Press Challenge Me to hear the author question your takeaway.');
+}
+async function request(path,options) {
+  const response = await fetch('/api/'+path,options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error + (data.endpoint ? ' ('+data.endpoint+')':''));
+  return data;
+}
+async function init() {
+  try {
+    const health = await request('health');
+    $('key').textContent = health.api_key_configured ? '● API key configured' : '○ API key missing';
+    for (const [code,name] of Object.entries(health.supported_languages)) $('language').add(new Option(name,code));
+    for (const name of ['pooja','priya','ishita','ritu','shubh','ratan','mani']) {
+      $('voice').add(new Option(name[0].toUpperCase()+name.slice(1),name));
+    }
+    for (const [value,label] of Object.entries(health.debate_modes)) {
+      const button = document.createElement('button');
+      button.textContent = label;
+      button.onclick = () => { mode=value; selectButton('modes',button); };
+      $('modes').append(button);
+    }
+    $('modes').firstChild.click();
+    health.chapters.forEach((book,i) => {
+      const button = document.createElement('button'), author = document.createElement('span');
+      author.textContent = book.author;
+      button.append(book.title,author);
+      button.onclick = () => read(book,button,i);
+      $('shelf').append(button);
+    });
+    $('shelf').firstChild.click();
+    $('challenge').disabled = false;
+  } catch (error) {
+    $('key').textContent = 'Server unavailable';
+    errorMessage(error);
+  }
+}
+async function upload(file) {
+  if (!file || busy || !chapter) return;
+  $('uploadStatus').textContent = 'Reading your chapter…';
+  reset('Reading your chapter…');
+  lock(true,'Reading');
+  try {
+    if (file.size>15*1024*1024) throw new Error('Choose a file up to 15 MiB.');
+    const form = new FormData();
+    form.append('file',file);
+    const data = await request('extract',{method:'POST',body:form});
+    read({...data,title:data.filename.replace(/\.[^.]+$/,''),author:'',excerpt:data.text});
+  } catch(error) {
+    $('uploadStatus').textContent = error.message;
+    errorMessage(error);
+  } finally { lock(false,'Standby'); }
+}
+$('drop').onclick = () => $('file').click();
+$('file').onchange = e => { upload(e.target.files[0]); e.target.value=''; };
+$('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('drag'); };
+$('drop').ondragleave = () => $('drop').classList.remove('drag');
+$('drop').ondrop = e => {
+  e.preventDefault();
+  $('drop').classList.remove('drag');
+  upload(e.dataTransfer.files[0]);
 };
-loadOptions();
+function transcript() {
+  $('transcript').className = '';
+  $('transcript').lang = english ? 'en' : result.target_language;
+  $('transcript').textContent = english ? result.challenge_english : result.challenge_localized;
+  $('toggle').textContent = english ? $('language').querySelector('[value="'+result.target_language+'"]').textContent : 'English';
+  $('toggle').hidden = result.target_language==='en-IN';
+}
+$('toggle').onclick = () => { english=!english; transcript(); };
+$('challenge').onclick = async () => {
+  if (!note.value.trim()) { note.focus(); note.placeholder='Write your takeaway first…'; return; }
+  enableMeter();
+  reset('Looking for a blind spot in your reading…');
+  lock(true,'Thinking');
+  $('transcript').scrollIntoView({block:'nearest',behavior:reduced.matches?'instant':'smooth'});
+  $('stamp').hidden = true;
+  const payload = {book_title:chapter.title,author:chapter.author,chapter_excerpt:chapter.excerpt,
+    user_takeaway:note.value,mode,target_language:$('language').value,speaker:$('voice').value};
+  try {
+    result = await request('debate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    english = false;
+    transcript();
+    $('latency').textContent = result.speaker+' · '+result.latency_ms+' ms';
+    chips([...result.products_used,...(chapter.products_used||[])]);
+    $('score').textContent = result.comprehension_score+'/100';
+    $('tag').textContent = result.blind_spot_tag;
+    $('stamp').hidden = false;
+    const entry = document.createElement('li');
+    const title = document.createElement('strong');
+    title.textContent = chapter.title+' · '+result.comprehension_score+'/100 · '+result.blind_spot_tag;
+    entry.append(title,document.createElement('br'),note.value,document.createElement('br'),result.challenge_english);
+    $('history').prepend(entry);
+    $('count').textContent = $('history').childElementCount;
+    audio.hidden = false;
+    audio.src = 'data:audio/wav;base64,'+result.audio_base64;
+    audio.play().catch(()=>{}); // Native controls remain usable if autoplay is blocked.
+  } catch(error) { errorMessage(error); }
+  finally { lock(false,'Standby'); }
+};
+init();
 </script>
 </body>
 </html>
