@@ -10,65 +10,99 @@
 [hidden]{display:none!important}
 html,body{max-width:100%;overflow-x:hidden}
 body{
-  margin:0;color:#2b303a;font:14px -apple-system,"SF Pro Display",Inter,"Helvetica Neue",system-ui,sans-serif;
-  font-variant-numeric:tabular-nums;--quiet:#8a909e;
-  background:radial-gradient(ellipse at 50% 43%,#fcfcfc,#fafafa 57%,#f5f7fa);
+  margin:0;color:#2b303a;font:14px/1.45 -apple-system,"SF Pro Display",Inter,"Helvetica Neue",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;--quiet:#6d7380;--ink:#1a1d24;--line:#e6e8ed;
+  background:radial-gradient(ellipse at 50% 38%,#fdfdfd,#fafafa 54%,#f4f6f9);
 }
 button,textarea{font:inherit;color:inherit;border:0;background:transparent;padding:0}
 button{cursor:pointer}
 button:disabled{cursor:default}
 button:enabled:hover{color:#16191e}
 :focus-visible{outline:2px solid #8995ac;outline-offset:3px}
-header{height:clamp(60px,10dvh,90px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 3.5vw;color:var(--quiet);font-size:12px}
+header{
+  height:clamp(64px,9dvh,84px);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  padding:0 4vw;color:var(--quiet);font-size:12px;letter-spacing:.01em;
+}
+header>span{font-weight:550;color:#5c6370}
 header button{height:44px;white-space:nowrap}
-#book{display:flex;align-items:center;gap:6px;justify-self:center;min-width:0;max-width:36vw}
+#book{
+  display:flex;align-items:center;gap:7px;justify-self:center;min-width:0;max-width:min(46vw,280px);
+  padding:0 14px;border-radius:999px;background:#eef0f4;color:#3d4350;font-weight:550;
+  transition:background-color .18s,transform .18s;
+}
+#book:enabled:hover{background:#e7eaf0}
+#book:enabled:active{transform:scale(.98)}
 #bookName{overflow:hidden;text-overflow:ellipsis}
-#book:after{content:"";border:4px solid transparent;border-bottom:0;border-top-color:currentColor}
-#settings{justify-self:end}
-main{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:calc(100dvh - clamp(60px,10dvh,90px));padding:8dvh 0 8dvh}
-#timer{font-size:64px;line-height:1.1;font-weight:200;color:#1a1d24;letter-spacing:-.045em}
-#vu{display:block;width:min(760px,100%);height:clamp(130px,24dvh,240px);margin-top:4.5dvh}
-.copy{margin:5dvh auto 3dvh;width:min(680px,88%);overflow-wrap:anywhere}
-#takeaway,#transcript,#passage{font:23px/1.52 Georgia,"Times New Roman",serif}
-#takeaway{display:block;margin:auto;resize:none;width:min(100%,520px);text-align:center;max-height:22dvh;outline:none;caret-color:#ef3b3b}
-#takeaway::placeholder{color:var(--quiet)}
-#takeaway:focus-visible{text-decoration:underline;text-decoration-color:#e2e5eb;text-underline-offset:6px}
+#book:after{content:"";border:4px solid transparent;border-bottom:0;border-top-color:currentColor;opacity:.7}
+#settings{
+  justify-self:end;padding:0 12px;border-radius:999px;background:#eef0f4;color:#3d4350;
+  transition:background-color .18s,transform .18s;
+}
+#settings:enabled:hover{background:#e7eaf0}
+#settings:enabled:active{transform:scale(.98)}
+main{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  min-height:calc(100dvh - clamp(64px,9dvh,84px));padding:5.5dvh 0 4dvh;
+}
+#timer{font-size:clamp(48px,8vw,68px);line-height:1;font-weight:200;color:var(--ink);letter-spacing:-.05em}
+#vu{display:block;width:min(760px,100%);height:clamp(118px,20dvh,210px);margin-top:3.2dvh}
+.copy{margin:3.6dvh auto 2.4dvh;width:min(640px,88%);overflow-wrap:anywhere}
+#takeaway,#transcript,#passage{font:23px/1.5 Georgia,"Times New Roman",serif}
+#takeaway{
+  display:block;margin:auto;resize:none;width:min(100%,540px);text-align:center;max-height:22dvh;
+  outline:none;caret-color:#ef3b3b;color:var(--ink);
+}
+#takeaway::placeholder{color:#8b919c}
+#takeaway:focus-visible{text-decoration:underline;text-decoration-color:#d9dde6;text-underline-offset:7px}
 p{margin:0}
-#transcript{font-size:21px;text-wrap:balance;white-space:pre-line}
+#transcript{font-size:21px;text-wrap:balance;white-space:pre-line;color:var(--ink)}
 #transcript:not(:lang(en)){font:18px/1.85 system-ui,sans-serif}
-.meta,#error,#hint,.by,#lede,#cue{font-size:12px;color:var(--quiet);line-height:1.6}
-#lede{margin:0 auto 10px;max-width:34em;color:#5c6370}
-#cue{margin:0 0 12px;color:#5c6370}
-.meta{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:0 9px;margin-top:12px}
-.meta button{min-height:32px;color:#646b78}
+.meta,#error,#hint,.by,#lede,#cue,#progress{font-size:13px;color:var(--quiet);line-height:1.55}
+#lede{margin:0 auto 8px;max-width:32em;color:#4f5663}
+#cue{margin:0 0 14px}
+#progress{margin:0 0 12px;min-height:1.55em;color:#4f5663}
+.meta{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:2px 8px;margin-top:14px;max-width:100%}
+.meta button{min-height:36px;color:#555c69}
 #error:not(:empty){margin-top:12px;color:#ac4343}
-.transport{margin-top:auto;display:flex;align-items:center;gap:48px;padding-bottom:28px}
-.transport button{display:grid;place-items:center;border-radius:50%;width:48px;height:48px;background:#eef0f3;transition:transform .16s,background-color .16s}
+#reply{opacity:0;transform:translateY(10px);transition:opacity .42s ease,transform .42s ease}
+#reply.in{opacity:1;transform:none}
+.transport{margin-top:auto;display:flex;align-items:center;gap:44px;padding-bottom:22px}
+.transport button{
+  display:grid;place-items:center;border-radius:50%;width:50px;height:50px;background:#eef0f3;
+  transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .16s,box-shadow .16s;
+}
 .transport button:enabled:hover{transform:translateY(-2px);background-color:#e7e9ef}
-.transport button:enabled:active{transform:scale(.96)}
+.transport button:enabled:active{transform:scale(.94)}
 #clear{color:#ef6060}
-#play:disabled{color:#535964}
-#challenge{position:relative;width:76px;height:76px;border:3px solid #111114;background:#27272a;box-shadow:0 7px 18px #151a2730,0 2px 4px #151a2720,inset 0 1px 1px #ffffff21}
-#challenge:before{content:"";width:21px;height:21px;border-radius:50%;background:#f43f3f;box-shadow:0 0 12px #ff303049,inset 0 1px 1px #ffffff30}
-#status{position:absolute;top:calc(100% + 17px);font-size:10px;font-weight:550;letter-spacing:.15em;white-space:nowrap;color:#717783;text-transform:uppercase}
+#play:disabled{color:#8b919c}
+#challenge{
+  position:relative;width:78px;height:78px;border:3px solid #111114;background:#27272a;
+  box-shadow:0 8px 20px #151a2730,0 2px 4px #151a2720,inset 0 1px 1px #ffffff21;
+  transition:transform .16s cubic-bezier(.2,.8,.2,1),box-shadow .16s;
+}
+#challenge:enabled:hover{transform:translateY(-2px);box-shadow:0 12px 24px #151a2738,0 2px 4px #151a2720,inset 0 1px 1px #ffffff21}
+#challenge:enabled:active{transform:scale(.94)}
+#challenge:before{content:"";width:22px;height:22px;border-radius:50%;background:#f43f3f;box-shadow:0 0 12px #ff303049,inset 0 1px 1px #ffffff30}
+#status{position:absolute;top:calc(100% + 16px);font-size:10px;font-weight:600;letter-spacing:.16em;white-space:nowrap;color:#5f6672;text-transform:uppercase}
 [data-state=thinking] #challenge:before{animation:pulse .75s alternate infinite}
+[data-state=thinking] #vu{opacity:.92}
 @keyframes pulse{to{box-shadow:0 0 21px #ff3939}}
-[popover],dialog{color:inherit;border:1px solid #191f2b0a;background:white;border-radius:16px;box-shadow:0 12px 45px #18203912,0 2px 10px #18203908;padding:10px;max-height:78dvh;max-width:92vw;overflow:auto}
-[popover]{inset:clamp(52px,8dvh,76px) auto auto 50%;transform:translateX(-50%);margin:0;width:320px;font-size:13px}
+[popover],dialog{color:inherit;border:1px solid #191f2b0a;background:white;border-radius:18px;box-shadow:0 16px 48px #18203914,0 2px 10px #18203908;padding:10px;max-height:78dvh;max-width:92vw;overflow:auto}
+[popover]{inset:clamp(56px,8dvh,76px) auto auto 50%;transform:translateX(-50%);margin:0;width:min(320px,92vw);font-size:13px}
 @media(min-width:1024px){#preferences{inset-inline:auto 3.5vw;transform:none}}
-[popover] button{display:block;width:100%;text-align:left;padding:10px;border-radius:8px}
+[popover] button{display:block;width:100%;text-align:left;padding:12px 12px;border-radius:10px;min-height:44px}
 [popover] button:hover{background:#f6f7f9}
 [aria-pressed=true]:after{content:"✓";float:right;color:#747d8c}
 #shelf,.group:not(:last-child){border-bottom:1px solid #eff0f3;padding-bottom:6px;margin-bottom:6px}
 .group{display:grid;grid-template-columns:1fr 1fr}
-.group h3{grid-column:1/-1;margin:9px 10px 5px;color:#818895;font-size:12px;font-weight:400}
+.group h3{grid-column:1/-1;margin:9px 10px 5px;color:#6d7380;font-size:12px;font-weight:500}
 #modes{grid-template-columns:1fr}
-dialog{width:535px;padding:24px;overflow-wrap:anywhere}
-dialog::backdrop{background:#29324915;backdrop-filter:blur(4px)}
+dialog{width:min(535px,92vw);padding:24px;overflow-wrap:anywhere}
+dialog::backdrop{background:#29324918;backdrop-filter:blur(5px)}
 .row{display:flex;justify-content:space-between;align-items:center}
-h2{font-size:19px;font-weight:500;margin:0}
-.row button{font-size:24px;width:34px;color:var(--quiet)}
-#passage{white-space:pre-wrap;font-size:18px;max-height:49dvh;overflow:auto}
+h2{font-size:20px;font-weight:500;margin:0;letter-spacing:-.02em}
+.row button{font-size:24px;width:40px;height:40px;color:var(--quiet)}
+#passage{white-space:pre-wrap;font-size:18px;max-height:49dvh;overflow:auto;text-align:left}
 #passage p,#hint{margin-top:14px}
 mark{color:inherit;background:#fff0bb;cursor:pointer}
 ol{text-align:left;padding-left:24px;line-height:1.6;max-height:28dvh;overflow:auto}
@@ -76,41 +110,51 @@ li{margin-top:16px}
 li small{display:block;color:#747b88;margin-top:6px}
 .drag{background:#edf1f7}
 @media(max-width:600px){
- header{grid-template-columns:1fr minmax(0,42vw) 1fr;font-size:clamp(11px,3vw,13px);padding:0 4vw;gap:8px}
+ header{grid-template-columns:1fr minmax(0,46vw) 1fr;font-size:clamp(11px,3vw,13px);padding:0 3.5vw;gap:8px}
  header button{min-height:44px;min-width:44px}
- #book{max-width:100%}
- #settings{max-width:100%;overflow:hidden;text-overflow:ellipsis}
- #timer{font-size:44px}
- #vu{height:16dvh}
+ #book{max-width:100%;padding:0 10px}
+ #settings{max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+ #timer{font-size:42px}
+ #vu{height:15dvh;margin-top:2.4dvh}
  #takeaway,#transcript{font-size:20px}
  #transcript:not(:lang(en)){font-size:17px}
- .meta{font-size:11px;gap:0 6px}
- .transport{gap:28px;padding-bottom:max(28px,env(safe-area-inset-bottom))}
- #lede,#cue{font-size:13px}
+ .copy{width:min(680px,90%);margin-block:2.6dvh}
+ .meta{font-size:12px;gap:2px 6px;padding:0 8px}
+ .transport{gap:26px;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+ #lede,#cue,#progress{font-size:13.5px}
+}
+@media(min-width:1024px){
+ main{padding-top:6.5dvh}
+ .copy{width:min(680px,70%)}
+ #takeaway{font-size:25px}
+ #lede,#cue,#progress{font-size:14.5px}
 }
 @media(max-height:700px){
- main{padding-block:3dvh}
- #timer{font-size:44px}
- #vu{margin-top:3dvh;height:21dvh}
- .copy{margin-block:3dvh}
+ main{padding-block:2.4dvh}
+ #timer{font-size:40px}
+ #vu{margin-top:2.2dvh;height:16dvh}
+ .copy{margin-block:2.2dvh}
 }
-main.tight{padding-top:5dvh}
-.tight .copy{margin-block:3dvh}
-.tight #vu{margin-top:3dvh;height:20dvh}
-main.compact{padding-block:3dvh}
-.compact #vu{height:15dvh;margin-top:2dvh}
-.compact .copy{margin-block:2dvh;width:min(800px,92%)}
+main.tight{padding-top:3.4dvh}
+.tight .copy{margin-block:2.2dvh}
+.tight #vu{margin-top:2.2dvh;height:16dvh}
+main.compact{padding-block:2.2dvh}
+.compact #vu{height:13dvh;margin-top:1.6dvh}
+.compact .copy{margin-block:1.6dvh;width:min(800px,92%)}
 .compact #transcript{font-size:16px;line-height:1.55}
 .long #transcript{font-size:14px;line-height:1.45;text-wrap:wrap}
-.long #timer{font-size:40px}
-.long #vu{height:105px}
-@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+.long #timer{font-size:36px}
+.long #vu{height:96px}
+@media(prefers-reduced-motion:reduce){
+  *,*:before{animation:none!important;transition:none!important}
+  #reply{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
 <header>
  <span>Marginalia</span>
- <button id="book" popovertarget="library" disabled><span id="bookName">Books</span></button>
+ <button id="book" popovertarget="library" disabled aria-label="Choose a book"><span id="bookName">Books</span></button>
  <button id="settings" popovertarget="preferences" disabled>Malayalam · Pooja</button>
 </header>
 <div popover id="library">
@@ -129,13 +173,15 @@ main.compact{padding-block:3dvh}
  <canvas id="vu" aria-hidden="true"></canvas>
  <div class="copy">
   <p id="lede">Read a short chapter, write what you took from it, then tap the red button. The author argues back out loud.</p>
-  <p id="cue">Your takeaway is ready. Edit it if you want, then tap below.</p>
+  <p id="cue">Edit it if you want, then tap below.</p>
+  <p id="progress" hidden></p>
   <textarea id="takeaway" rows="1" aria-label="Your takeaway" maxlength="2000" placeholder="Write what you took from the chapter…" spellcheck="false"></textarea>
   <section id="reply" hidden aria-label="Rebuttal">
    <p id="transcript" role="status"></p>
    <div class="meta">
     <span id="score"></span> · <span id="tag"></span>
     <span id="translation">· &nbsp;<button id="toggle">English</button></span>
+    · <button id="revise">Revise takeaway</button>
     · <button id="past" aria-controls="history" aria-expanded="false">History</button>
    </div>
    <ol id="history" hidden reversed></ol>
@@ -159,12 +205,17 @@ main.compact{padding-block:3dvh}
 const $ = id => document.getElementById(id);
 const audio = $('audio'), note = $('takeaway'), deck = $('deck'), canvas = $('vu');
 const ctx = canvas.getContext('2d'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let chapter, ready, result, english, busy = false, frame, languages, levels;
+let chapter, ready, result, english, busy = false, frame, languages, levels, progressTimer;
 const choices = {language:'ml-IN', voice:'pooja', modes:'skeptical_author'};
 const pad = n => String(Math.floor(n)).padStart(2,'0');
 const clock = seconds => pad(seconds/60)+':'+pad(seconds%60);
+const loadingLines = [
+  'Reading your takeaway…',
+  'The author is answering…',
+  'Translating the reply…',
+  'Recording the voice…',
+];
 
-// Sample the recording once, keeping playback independent of Web Audio support.
 async function sampleWaveform(recording) {
   if (!window.OfflineAudioContext) return;
   try {
@@ -188,6 +239,7 @@ async function sampleWaveform(recording) {
 function meter(t = performance.now()) {
   cancelAnimationFrame(frame);
   const thinking = busy && !reduced.matches;
+  const playing = !audio.paused && !reduced.matches;
   const seconds = audio.currentTime || 0;
   const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
   $('timer').textContent = pad(seconds/3600)+':'+clock(seconds%3600);
@@ -225,7 +277,7 @@ function meter(t = performance.now()) {
       +.67*peak(.583,.044)+.34*peak(.655,.028)+.91*peak(.752,.052)
       +.48*peak(.86,.029)+.16*peak(.925,.024);
     const shape = .79+.15*Math.sin(i*1.73)+.13*Math.cos(i*.69)+.095*Math.sin(i*3.76);
-    const motion = thinking ? .8+.2*Math.sin(i*.32-t*.006) : 1;
+    const motion = thinking || playing ? .78+.22*Math.sin(i*.32-t*.006) : 1;
     const amplitude = levels ? .7*levels[Math.floor(pos*levels.length)]+.3*envelope*shape : envelope*shape;
     const height = Math.max(.5,Math.min(1,amplitude*motion)*(h-56)/2);
     ctx.strokeStyle = duration && x<head ? '#2b303a' : '#c8cdd8';
@@ -236,24 +288,30 @@ function meter(t = performance.now()) {
   }
   ctx.fillStyle = '#ef3b3b';
   ctx.fillRect(head,43,1.5,h-43);
-  if (thinking || (!audio.paused && !reduced.matches)) frame = requestAnimationFrame(meter);
+  ctx.beginPath();
+  ctx.arc(head+.7,43,3.2,0,Math.PI*2);
+  ctx.fill();
+  if (thinking || playing) frame = requestAnimationFrame(meter);
 }
 new ResizeObserver(()=>meter()).observe(canvas);
 reduced.onchange = () => meter();
 
+function playable() {
+  return !!result && audio.hasAttribute('src') && audio.src !== silentWav && !audio.error;
+}
 function state() {
   const playing = !audio.paused;
   deck.dataset.state = busy?'thinking':playing?'playing':'idle';
   $('triangle').toggleAttribute('hidden',playing);
   $('pause').toggleAttribute('hidden',!playing);
   $('play').setAttribute('aria-label',playing?'Pause rebuttal':'Play rebuttal');
-  $('play').disabled = busy || !audio.hasAttribute('src') || !!audio.error;
+  $('play').disabled = busy || !playable();
   meter();
 }
 audio.onplay = audio.onpause = audio.onended = state;
 audio.onloadedmetadata = audio.ontimeupdate = () => meter();
 audio.onerror = () => {
-  if (!audio.hasAttribute('src')) return;
+  if (!audio.hasAttribute('src') || audio.src === silentWav) return;
   state();
   $('error').textContent = 'Audio unavailable.';
 };
@@ -261,11 +319,39 @@ $('play').onclick = () => {
   if (!audio.paused) return audio.pause();
   audio.play().catch(()=>{ $('error').textContent = 'Could not play this recording.'; });
 };
+function setProgress(text) {
+  $('progress').hidden = !text;
+  $('progress').textContent = text || '';
+}
+function startProgress() {
+  let step = 0;
+  setProgress(loadingLines[0]);
+  clearInterval(progressTimer);
+  progressTimer = setInterval(() => {
+    step = Math.min(step+1, loadingLines.length-1);
+    setProgress(loadingLines[step]);
+  }, 1800);
+}
+function stopProgress() {
+  clearInterval(progressTimer);
+  setProgress('');
+}
 function lock(value, label='Thinking…') {
   busy = value;
   for (const id of ['book','settings','challenge','clear']) $(id).disabled = value;
   note.readOnly = value;
-  $('status').textContent = value ? label : 'Tap to debate';
+  $('status').textContent = value ? label : (result ? 'Debate again' : 'Tap to debate');
+  if (value) {
+    $('lede').hidden = true;
+    $('cue').hidden = true;
+    startProgress();
+  } else {
+    stopProgress();
+    if (!result) {
+      $('lede').hidden = false;
+      $('cue').hidden = !note.value.trim();
+    }
+  }
   state();
 }
 function fit() {
@@ -278,7 +364,13 @@ function fit() {
   if (deck.getBoundingClientRect().bottom > innerHeight+1) deck.classList.add('compact');
   if (deck.getBoundingClientRect().bottom > innerHeight+1) deck.classList.add('long');
 }
-note.oninput = fit;
+function syncCue() {
+  if (note.hidden) return;
+  const filled = !!note.value.trim();
+  $('cue').hidden = !filled || busy || !!result;
+  $('cue').textContent = 'Edit it if you want, then tap below.';
+}
+note.oninput = () => { syncCue(); fit(); };
 window.addEventListener('resize',fit);
 function reset() {
   result = levels = null;
@@ -288,10 +380,13 @@ function reset() {
   $('history').hidden = true;
   $('past').setAttribute('aria-expanded','false');
   $('reply').hidden = true;
+  $('reply').classList.remove('in');
   note.hidden = false;
   $('lede').hidden = false;
   $('cue').hidden = false;
   $('error').textContent = '';
+  stopProgress();
+  syncCue();
   state();
   fit();
 }
@@ -299,6 +394,13 @@ $('clear').onclick = () => {
   note.value = chapter?.takeaway || '';
   reset();
   if (!note.value) note.focus();
+};
+$('revise').onclick = () => {
+  const keep = note.value;
+  reset();
+  note.value = keep;
+  note.focus();
+  fit();
 };
 function errorMessage(error) {
   $('error').textContent = error.message;
@@ -356,8 +458,16 @@ function read(book,button) {
 async function request(path,options) {
   const response = await fetch('/api/'+path,options);
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+  if (!response.ok) throw new Error(friendlyError(data.error));
   return data;
+}
+function friendlyError(message) {
+  if (!message) return 'Something went wrong. Try again.';
+  if (/not ready yet/i.test(message)) return message;
+  if (/too many requests/i.test(message)) return 'Give it a moment, then try again.';
+  if (/could not reach/i.test(message)) return 'The debate service is unreachable. Try again.';
+  if (/sarvam|invalid response/i.test(message)) return 'The author could not answer just now. Try again.';
+  return message;
 }
 function options(group, values) {
   for (const [value,label] of Object.entries(values)) {
@@ -437,9 +547,15 @@ function transcript() {
   fit();
 }
 $('toggle').onclick = () => { english=!english; transcript(); };
+function showReply() {
+  $('reply').hidden = false;
+  requestAnimationFrame(() => $('reply').classList.add('in'));
+}
 $('challenge').onclick = async () => {
-  if (!note.value.trim()) { note.value = ''; note.focus(); fit(); return; }
+  if (!note.value.trim()) { note.value = ''; syncCue(); note.focus(); fit(); return; }
+  const takeaway = note.value;
   reset();
+  note.value = takeaway;
   if (!ready) {
     errorMessage(new Error('The debate service is not ready yet. Try again shortly.'));
     return;
@@ -464,7 +580,7 @@ $('challenge').onclick = async () => {
     note.hidden = true;
     $('lede').hidden = true;
     $('cue').hidden = true;
-    $('reply').hidden = false;
+    showReply();
     transcript();
     if (result.audio_base64) {
       sampleWaveform(result);
@@ -474,7 +590,7 @@ $('challenge').onclick = async () => {
   } catch(error) { errorMessage(error); }
   finally {
     lock(false);
-    if (result && !$('reply').hidden && audio.paused && audio.hasAttribute('src') && audio.src !== silentWav) {
+    if (result && !$('reply').hidden && audio.paused && playable()) {
       $('status').textContent = 'Tap play to listen';
     }
   }
