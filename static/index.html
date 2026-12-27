@@ -2,12 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Marginalia · Author-Debate Voice Companion</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+html,body{max-width:100%;overflow-x:hidden}
 body{
   margin:0;color:#2b303a;font:14px -apple-system,"SF Pro Display",Inter,"Helvetica Neue",system-ui,sans-serif;
   font-variant-numeric:tabular-nums;--quiet:#8a909e;
@@ -30,23 +31,24 @@ main{display:flex;flex-direction:column;align-items:center;text-align:center;min
 .copy{margin:5dvh auto 3dvh;width:min(680px,88%);overflow-wrap:anywhere}
 #takeaway,#transcript,#passage{font:23px/1.52 Georgia,"Times New Roman",serif}
 #takeaway{display:block;margin:auto;resize:none;width:min(100%,520px);text-align:center;max-height:22dvh;outline:none;caret-color:#ef3b3b}
-#takeaway::placeholder{color:transparent}
-#takeaway:hover::placeholder,#takeaway:focus::placeholder{color:var(--quiet)}
+#takeaway::placeholder{color:var(--quiet)}
 #takeaway:focus-visible{text-decoration:underline;text-decoration-color:#e2e5eb;text-underline-offset:6px}
 p{margin:0}
 #transcript{font-size:21px;text-wrap:balance;white-space:pre-line}
 #transcript:not(:lang(en)){font:18px/1.85 system-ui,sans-serif}
-.meta,#error,#hint,.by{font-size:12px;color:var(--quiet);line-height:1.6}
+.meta,#error,#hint,.by,#lede,#cue{font-size:12px;color:var(--quiet);line-height:1.6}
+#lede{margin:0 auto 10px;max-width:34em;color:#5c6370}
+#cue{margin:0 0 12px;color:#5c6370}
 .meta{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:0 9px;margin-top:12px}
 .meta button{min-height:32px;color:#646b78}
 #error:not(:empty){margin-top:12px;color:#ac4343}
 .transport{margin-top:auto;display:flex;align-items:center;gap:48px;padding-bottom:28px}
-.transport button{display:grid;place-items:center;border-radius:50%;width:46px;height:46px;background:#eef0f3;transition:transform .16s,background-color .16s}
+.transport button{display:grid;place-items:center;border-radius:50%;width:48px;height:48px;background:#eef0f3;transition:transform .16s,background-color .16s}
 .transport button:enabled:hover{transform:translateY(-2px);background-color:#e7e9ef}
 .transport button:enabled:active{transform:scale(.96)}
 #clear{color:#ef6060}
 #play:disabled{color:#535964}
-#challenge{position:relative;width:68px;height:68px;border:3px solid #111114;background:#27272a;box-shadow:0 7px 18px #151a2730,0 2px 4px #151a2720,inset 0 1px 1px #ffffff21}
+#challenge{position:relative;width:76px;height:76px;border:3px solid #111114;background:#27272a;box-shadow:0 7px 18px #151a2730,0 2px 4px #151a2720,inset 0 1px 1px #ffffff21}
 #challenge:before{content:"";width:21px;height:21px;border-radius:50%;background:#f43f3f;box-shadow:0 0 12px #ff303049,inset 0 1px 1px #ffffff30}
 #status{position:absolute;top:calc(100% + 17px);font-size:10px;font-weight:550;letter-spacing:.15em;white-space:nowrap;color:#717783;text-transform:uppercase}
 [data-state=thinking] #challenge:before{animation:pulse .75s alternate infinite}
@@ -74,15 +76,17 @@ li{margin-top:16px}
 li small{display:block;color:#747b88;margin-top:6px}
 .drag{background:#edf1f7}
 @media(max-width:600px){
- header{grid-template-columns:1fr 30vw 1fr;font-size:clamp(10px,2.85vw,12px);padding:0 4vw;gap:8px}
+ header{grid-template-columns:1fr minmax(0,42vw) 1fr;font-size:clamp(11px,3vw,13px);padding:0 4vw;gap:8px}
+ header button{min-height:44px;min-width:44px}
  #book{max-width:100%}
  #settings{max-width:100%;overflow:hidden;text-overflow:ellipsis}
- #timer{font-size:51px}
- #vu{height:21dvh}
+ #timer{font-size:44px}
+ #vu{height:16dvh}
  #takeaway,#transcript{font-size:20px}
  #transcript:not(:lang(en)){font-size:17px}
  .meta{font-size:11px;gap:0 6px}
- .transport{gap:36px}
+ .transport{gap:28px;padding-bottom:max(28px,env(safe-area-inset-bottom))}
+ #lede,#cue{font-size:13px}
 }
 @media(max-height:700px){
  main{padding-block:3dvh}
@@ -124,7 +128,9 @@ main.compact{padding-block:3dvh}
  <div id="timer" role="timer">00:00:00</div>
  <canvas id="vu" aria-hidden="true"></canvas>
  <div class="copy">
-  <textarea id="takeaway" rows="1" aria-label="Your takeaway" maxlength="2000" placeholder="Say or edit your takeaway…" spellcheck="false"></textarea>
+  <p id="lede">Read a short chapter, write what you took from it, then tap the red button. The author argues back out loud.</p>
+  <p id="cue">Your takeaway is ready. Edit it if you want, then tap below.</p>
+  <textarea id="takeaway" rows="1" aria-label="Your takeaway" maxlength="2000" placeholder="Write what you took from the chapter…" spellcheck="false"></textarea>
   <section id="reply" hidden aria-label="Rebuttal">
    <p id="transcript" role="status"></p>
    <div class="meta">
@@ -138,10 +144,10 @@ main.compact{padding-block:3dvh}
  </div>
  <div class="transport">
   <button id="clear" aria-label="Reset recorder" title="Reset recorder"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 3h6M5 6l1 13q0 2 2 2h8q2 0 2-2l1-13M10 10v7m4-7v7"/></svg></button>
-  <button id="challenge" disabled><span id="status" role="status">Tap to debate</span></button>
+  <button id="challenge" disabled aria-label="Tap to debate"><span id="status" role="status">Tap to debate</span></button>
   <button id="play" disabled aria-label="Play rebuttal"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="triangle" d="M6 5q0-3 3-1.5l12 7q2.5 1.5 0 3l-12 7Q6 22 6 19Z"/><path hidden id="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
  </div>
- <audio id="audio" hidden></audio>
+ <audio id="audio" hidden playsinline webkit-playsinline></audio>
 </main>
 <dialog id="excerpt" aria-labelledby="title">
  <div class="row"><h2 id="title"></h2><button id="close" aria-label="Close excerpt">×</button></div>
@@ -283,6 +289,8 @@ function reset() {
   $('past').setAttribute('aria-expanded','false');
   $('reply').hidden = true;
   note.hidden = false;
+  $('lede').hidden = false;
+  $('cue').hidden = false;
   $('error').textContent = '';
   state();
   fit();
@@ -348,7 +356,7 @@ function read(book,button) {
 async function request(path,options) {
   const response = await fetch('/api/'+path,options);
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error + (data.endpoint ? ' ('+data.endpoint+')':''));
+  if (!response.ok) throw new Error(data.error || 'Something went wrong. Try again.');
   return data;
 }
 function options(group, values) {
@@ -359,12 +367,18 @@ function options(group, values) {
     button.onclick = () => {
       choices[group] = value;
       for (const item of $(group).querySelectorAll('button')) item.setAttribute('aria-pressed',item===button);
-      $('settings').textContent = languages[choices.language]+' · '+voices[choices.voice];
+      labelSettings();
     };
     $(group).append(button);
   }
 }
 const voices = {pooja:'Pooja',priya:'Priya',ishita:'Ishita',ritu:'Ritu',shubh:'Shubh',ratan:'Ratan',mani:'Mani'};
+function labelSettings() {
+  if (!languages) return;
+  const language = languages[choices.language];
+  $('settings').textContent = innerWidth<=600 ? language : language+' · '+voices[choices.voice];
+}
+window.addEventListener('resize', labelSettings);
 async function init() {
   try {
     const health = await request('health');
@@ -373,6 +387,7 @@ async function init() {
     options('language',languages);
     options('voice',voices);
     options('modes',health.debate_modes);
+    labelSettings();
     for (const book of health.chapters) {
       const button = document.createElement('button');
       button.textContent = book.title.replace(/^The /,'');
@@ -409,6 +424,11 @@ document.ondrop = e => {
   document.body.classList.remove('drag');
   upload(e.dataTransfer.files[0]);
 };
+const silentWav = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+function unlockAudio() {
+  audio.src = silentWav;
+  audio.play().catch(()=>{});
+}
 function transcript() {
   $('transcript').lang = english ? 'en' : result.target_language;
   $('transcript').textContent = english ? result.challenge_english : result.challenge_localized;
@@ -421,9 +441,10 @@ $('challenge').onclick = async () => {
   if (!note.value.trim()) { note.value = ''; note.focus(); fit(); return; }
   reset();
   if (!ready) {
-    errorMessage(new Error('Set SARVAM_API_KEY on the server and reload to start a debate.'));
+    errorMessage(new Error('The debate service is not ready yet. Try again shortly.'));
     return;
   }
+  unlockAudio();
   lock(true);
   const payload = {book_title:chapter.title,author:chapter.author,chapter_excerpt:chapter.excerpt,
     user_takeaway:note.value,mode:choices.modes,target_language:choices.language,speaker:choices.voice};
@@ -441,15 +462,22 @@ $('challenge').onclick = async () => {
     entry.append(title,document.createElement('br'),note.value,document.createElement('br'),result.challenge_english,details);
     $('history').prepend(entry);
     note.hidden = true;
+    $('lede').hidden = true;
+    $('cue').hidden = true;
     $('reply').hidden = false;
     transcript();
     if (result.audio_base64) {
       sampleWaveform(result);
       audio.src = 'data:audio/wav;base64,'+result.audio_base64;
-      audio.play().catch(()=>{}); // Manual playback remains available if autoplay is blocked.
+      audio.play().catch(()=>{ $('status').textContent = 'Tap play to listen'; });
     } else $('error').textContent = 'Audio unavailable.';
   } catch(error) { errorMessage(error); }
-  finally { lock(false); }
+  finally {
+    lock(false);
+    if (result && !$('reply').hidden && audio.paused && audio.hasAttribute('src') && audio.src !== silentWav) {
+      $('status').textContent = 'Tap play to listen';
+    }
+  }
 };
 init();
 </script>

@@ -24,7 +24,7 @@ Open [http://127.0.0.1:8765](http://127.0.0.1:8765). The first chapter and takea
 - Drop a PDF, TXT, or Markdown file onto the shelf to use your own chapter. Write a takeaway before starting a debate.
 - The score and blind-spot tag reflect the model’s assessment of this reading. Debate history lasts until you reload the page.
 
-Use `--host` and `--port` to change the listening address. For a local mock, set `SARVAM_BASE_URL` to its base URL and use a dummy key. The default upstream is `https://api.sarvam.ai`. Nonempty environment variables take precedence over `.env`.
+Use `--host` and `--port` to change the listening address. If `PORT` is set, the server binds `0.0.0.0` on that port unless you pass `--host` or `--port`. Hosted deploys load `marginalia_app:app`. For a local mock, set `SARVAM_BASE_URL` to its base URL and use a dummy key. The default upstream is `https://api.sarvam.ai`. Nonempty environment variables take precedence over `.env`.
 
 ## Architecture
 

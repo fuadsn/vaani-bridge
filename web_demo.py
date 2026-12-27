@@ -2,6 +2,7 @@
 
 import argparse
 import base64
+from collections import defaultdict, deque
 from email.parser import BytesParser
 from email.policy import default
 import html
@@ -13,6 +14,7 @@ import mimetypes
 import os
 from pathlib import Path
 import re
+from threading import Lock
 import time
 import urllib.error
 from urllib.parse import unquote, urljoin, urlsplit
@@ -94,6 +96,10 @@ Cash sitting idle has a cost you can see on a statement. What’s harder to meas
         "takeaway": "Keeping a year of expenses in cash is worth the lost returns for everyone, because it stops panic selling.",
     },
 ]
+RATE_LIMITS = {"debate": (12, 600), "extract": (20, 600), "demo": (20, 600)}
+_hits = defaultdict(deque)
+_hits_lock = Lock()
+MISSING_KEY = "The debate service is not ready yet. Try again shortly."
 
 
 def setting(variable):
@@ -306,6 +312,200 @@ def document_text(blob):
     raise ValueError("No text in archive")
 
 
+def health_payload():
+    configured = bool(api_key())
+    return dict(
+        status="ok", app="Marginalia", chapters=CHAPTERS, debate_modes=MODES,
+        api_key_configured=configured, supported_languages=LANGUAGES, speakers=SPEAKERS,
+        speaker_mapping=SPEAKER_MAPPING, sarvam_api_key_configured=configured,
+        products=[DOCUMENT, LLM, TRANSLATE, SPEECH],
+    )
+
+
+def static_asset(path):
+    if path == "/":
+        path = "/static/index.html"
+    if not path.startswith("/static/"):
+        return None
+    try:
+        asset = (STATIC / unquote(path[8:])).resolve()
+        relative = asset.relative_to(STATIC)
+        if any(part.startswith(".") for part in relative.parts) or not asset.is_file():
+            return None
+        body = asset.read_bytes()
+    except (ValueError, OSError, RuntimeError):
+        return None
+    mime = mimetypes.guess_type(asset.name)[0] or "application/octet-stream"
+    return mime, body
+
+
+def reset_rate_limits():
+    with _hits_lock:
+        _hits.clear()
+
+
+def rate_limited(ip, action):
+    limit, window = RATE_LIMITS[action]
+    now = time.monotonic()
+    key = (ip or "unknown", action)
+    with _hits_lock:
+        stamps = _hits[key]
+        while stamps and now - stamps[0] > window:
+            stamps.popleft()
+        if len(stamps) >= limit:
+            return True
+        stamps.append(now)
+        return False
+
+
+def extract_chapter(content_type, body):
+    try:
+        filename, data = read_upload(content_type, body)
+    except (ValueError, TypeError, RecursionError, IndexError):
+        return 400, dict(error="Invalid upload. Send a file or base64 JSON.")
+    if not isinstance(filename, str) or not data or len(data) > MAX_FILE:
+        return 400, dict(error="Choose a nonempty file up to 15 MiB.")
+    products = []
+    if filename.lower().endswith((".txt", ".md")):
+        text, source = decode_text(data), "text"
+    elif filename.lower().endswith(".pdf"):
+        text, source = pdf_layer(data), "pdf_text_layer"
+        if len(text.strip()) < 200:
+            key = api_key()
+            if not key:
+                return 503, dict(error=MISSING_KEY)
+            status, text = document_ai(data, key)
+            if status != 200:
+                return status, text
+            source, products = "document_ai", [DOCUMENT]
+    else:
+        return 400, dict(error="Choose a PDF, TXT or Markdown file.")
+    if not text.strip():
+        return 400, dict(error="This chapter has no readable text.")
+    return 200, dict(filename=filename, text=text[:MAX_TEXT], source=source, products_used=products)
+
+
+def upstream_error_payload(path, status, body, key, endpoint):
+    http_status = status if 400 <= status < 600 else 502
+    if path == "/api/debate":
+        return http_status, dict(
+            error=f"Sarvam rejected the request (HTTP {status}).",
+            upstream_status=status, endpoint=endpoint,
+        )
+    return http_status, dict(
+        error="Sarvam rejected the request.", upstream_status=status,
+        upstream_body=body.replace(key, "[redacted]")[:2000], endpoint=endpoint,
+    )
+
+
+def run_voice(path, data):
+    debate = path == "/api/debate"
+    target = data.get("target_language", "ml-IN")
+    requested_speaker = data.get("speaker", "pooja" if debate else "anushka")
+    if debate:
+        try:
+            mode = validate_debate(data)
+        except ValueError as exc:
+            return 400, dict(error=str(exc))
+        source = "en-IN"
+        text = ""
+    else:
+        text = data.get("text")
+        source = data.get("source_language", "en-IN")
+        if not isinstance(text, str) or not text.strip() or len(text) > 1000:
+            return 400, dict(error="Enter a message of 1–1000 characters.")
+    for code in (source, target):
+        if not isinstance(code, str) or code not in LANGUAGES:
+            return 400, dict(error="Unsupported language code.")
+    if requested_speaker not in SPEAKERS:
+        return 400, dict(error="Unsupported speaker.")
+    speaker = SPEAKER_MAPPING.get(requested_speaker, requested_speaker)
+    key = api_key()
+    if not key:
+        return 503, dict(error=MISSING_KEY)
+
+    products = []
+    translated = text
+    start = time.monotonic()
+    endpoint = ""
+    try:
+        if debate:
+            endpoint = "v1/chat/completions"
+            result = parse_debate(sarvam(endpoint, debate_request(data), key))
+            translated = text = result["challenge_english"]
+            products.append(LLM)
+        if source != target:
+            endpoint = "translate"
+            translated = sarvam(endpoint, {
+                "input": text, "source_language_code": source,
+                "target_language_code": target, "model": "mayura:v1",
+            }, key)["translated_text"]
+            if not isinstance(translated, str) or not translated.strip():
+                raise ValueError("Empty translation")
+            products.append(TRANSLATE)
+
+        endpoint = "text-to-speech"
+        payload = {
+            "inputs": [translated], "target_language_code": target,
+            "speaker": speaker, "model": "bulbul:v3",
+        }
+        try:
+            audios = sarvam(endpoint, payload, key)["audios"]
+        except urllib.error.HTTPError as exc:
+            body = error_body(exc)
+            if exc.code != 400 or "speaker" not in body.lower():
+                return upstream_error_payload(path, exc.code, body, key, endpoint)
+            speaker = "shubh"
+            audios = sarvam(endpoint, {**payload, "speaker": speaker}, key)["audios"]
+        latency = round((time.monotonic() - start) * 1000)
+        if not isinstance(audios, list) or not audios or not isinstance(audios[0], str):
+            raise ValueError("Missing audio")
+        audio = audios[0]
+        if not base64.b64decode(audio, validate=True):
+            raise ValueError("Empty audio")
+        products.append(SPEECH)
+    except urllib.error.HTTPError as exc:
+        return upstream_error_payload(path, exc.code, error_body(exc), key, endpoint)
+    except (OSError, HTTPException):
+        return 502, dict(error="Could not reach Sarvam AI.", endpoint=endpoint)
+    except (ValueError, KeyError, TypeError, IndexError, AttributeError, RecursionError):
+        return 502, dict(error="Invalid response from Sarvam AI.", endpoint=endpoint)
+
+    if debate:
+        result.update(challenge_localized=translated, mode=mode)
+    else:
+        result = dict(original_text=text, translated_text=translated, source_language=source)
+    result.update(
+        audio_base64=audio, target_language=target, speaker=speaker,
+        requested_speaker=requested_speaker, latency_ms=latency, products_used=products,
+    )
+    return 200, result
+
+
+def handle_post(path, content_type, length, body, ip=""):
+    if path not in ("/api/demo", "/api/extract", "/api/debate"):
+        return 404, dict(error="Unknown API route.")
+    action = path.rsplit("/", 1)[-1]
+    if rate_limited(ip, action):
+        return 429, dict(error="Too many requests. Wait a minute and try again.")
+    if path == "/api/extract":
+        if not 0 < length <= MAX_FILE * 4 // 3 + 65536:
+            return 400, dict(error="Expected a file up to 15 MiB.")
+        return extract_chapter(content_type, body)
+    try:
+        if path == "/api/debate":
+            if not 0 < length <= 256 * 1024:
+                return 400, dict(error="Expected a JSON body up to 256 KiB.")
+        elif not 0 < length <= 65536:
+            return 400, dict(error="Expected a JSON body up to 64 KiB.")
+        data = json.loads(body.decode("utf-8"))
+    except (ValueError, RecursionError, UnicodeError):
+        return 400, dict(error="Invalid JSON body.")
+    if not isinstance(data, dict):
+        return 400, dict(error="Expected a JSON object.")
+    return run_voice(path, data)
+
+
 def result_url(value):
     if isinstance(value, str) and value.startswith(("https://", "http://", "/")):
         return value
@@ -393,171 +593,52 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlsplit(self.path).path
         if path == "/api/health":
-            configured = bool(api_key())
-            return self.send_json(
-                200, status="ok", app="Marginalia", chapters=CHAPTERS, debate_modes=MODES,
-                api_key_configured=configured, supported_languages=LANGUAGES, speakers=SPEAKERS,
-                speaker_mapping=SPEAKER_MAPPING,
-                sarvam_api_key_configured=configured, products=[DOCUMENT, LLM, TRANSLATE, SPEECH],
-            )
-        if path == "/":
-            path = "/static/index.html"
-        if not path.startswith("/static/"):
+            return self.send_json(200, **health_payload())
+        asset = static_asset(path)
+        if not asset:
             return self.missing()
-        try:
-            asset = (STATIC / unquote(path[8:])).resolve()
-            relative = asset.relative_to(STATIC)
-            if any(part.startswith(".") for part in relative.parts) or not asset.is_file():
-                return self.missing()
-            body = asset.read_bytes()
-        except (ValueError, OSError, RuntimeError):
-            return self.missing()
-        mime = mimetypes.guess_type(asset.name)[0] or "application/octet-stream"
+        mime, body = asset
         self.send_body(200, mime, body)
-
-    def extract(self, body):
-        try:
-            filename, data = read_upload(self.headers.get("Content-Type", ""), body)
-        except (ValueError, TypeError, RecursionError, IndexError):
-            return self.send_json(400, error="Invalid upload. Send a file or base64 JSON.")
-        if not isinstance(filename, str) or not data or len(data) > MAX_FILE:
-            return self.send_json(400, error="Choose a nonempty file up to 15 MiB.")
-        products = []
-        if filename.lower().endswith((".txt", ".md")):
-            text, source = decode_text(data), "text"
-        elif filename.lower().endswith(".pdf"):
-            text, source = pdf_layer(data), "pdf_text_layer"
-            if len(text.strip()) < 200:
-                key = api_key()
-                if not key:
-                    return self.send_json(503, error="This PDF needs Document AI. Set SARVAM_API_KEY in .env.")
-                status, text = document_ai(data, key)
-                if status != 200:
-                    return self.send_json(status, **text)
-                source, products = "document_ai", [DOCUMENT]
-        else:
-            return self.send_json(400, error="Choose a PDF, TXT or Markdown file.")
-        if not text.strip():
-            return self.send_json(400, error="This chapter has no readable text.")
-        self.send_json(200, filename=filename, text=text[:MAX_TEXT], source=source, products_used=products)
 
     def do_POST(self):
         path = urlsplit(self.path).path
-        if path not in ("/api/demo", "/api/extract", "/api/debate"):
-            return self.missing()
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if path == "/api/extract":
-                if not 0 < length <= MAX_FILE * 4 // 3 + 65536:
-                    return self.send_json(400, error="Expected a file up to 15 MiB.")
-                return self.extract(self.rfile.read(length))
-            if path == "/api/debate":
-                if not 0 < length <= 256 * 1024:
-                    return self.send_json(400, error="Expected a JSON body up to 256 KiB.")
-            elif not 0 < length <= 65536:
-                return self.send_json(400, error="Expected a JSON body up to 64 KiB.")
-            data = json.loads(self.rfile.read(length).decode("utf-8"))
-        except (ValueError, RecursionError):
+        except ValueError:
             return self.send_json(400, error="Invalid JSON body.")
-        if not isinstance(data, dict):
-            return self.send_json(400, error="Expected a JSON object.")
-
-        debate = path == "/api/debate"
-        target = data.get("target_language", "ml-IN")
-        requested_speaker = data.get("speaker", "pooja" if debate else "anushka")
-        if debate:
-            try:
-                mode = validate_debate(data)
-            except ValueError as exc:
-                return self.send_json(400, error=str(exc))
-            source = "en-IN"
-            text = ""
-        else:
-            text = data.get("text")
-            source = data.get("source_language", "en-IN")
-            if not isinstance(text, str) or not text.strip() or len(text) > 1000:
-                return self.send_json(400, error="Enter a message of 1–1000 characters.")
-        for code in (source, target):
-            if not isinstance(code, str) or code not in LANGUAGES:
-                return self.send_json(400, error="Unsupported language code.")
-        if requested_speaker not in SPEAKERS:
-            return self.send_json(400, error="Unsupported speaker.")
-        speaker = SPEAKER_MAPPING.get(requested_speaker, requested_speaker)
-        key = api_key()
-        if not key:
-            return self.send_json(503, error="Set SARVAM_API_KEY in the environment or .env.")
-
-        products = []
-        translated = text
-        start = time.monotonic()
-        try:
-            if debate:
-                endpoint = "v1/chat/completions"
-                result = parse_debate(sarvam(endpoint, debate_request(data), key))
-                translated = text = result["challenge_english"]
-                products.append(LLM)
-            if source != target:
-                endpoint = "translate"
-                translated = sarvam(endpoint, {
-                    "input": text, "source_language_code": source,
-                    "target_language_code": target, "model": "mayura:v1",
-                }, key)["translated_text"]
-                if not isinstance(translated, str) or not translated.strip():
-                    raise ValueError("Empty translation")
-                products.append(TRANSLATE)
-
-            endpoint = "text-to-speech"
-            payload = {
-                "inputs": [translated], "target_language_code": target,
-                "speaker": speaker, "model": "bulbul:v3",
-            }
-            try:
-                audios = sarvam(endpoint, payload, key)["audios"]
-            except urllib.error.HTTPError as exc:
-                body = error_body(exc)
-                if exc.code != 400 or "speaker" not in body.lower():
-                    return self.upstream_error(exc.code, body, key, endpoint)
-                speaker = "shubh"
-                audios = sarvam(endpoint, {**payload, "speaker": speaker}, key)["audios"]
-            latency = round((time.monotonic() - start) * 1000)
-            if not isinstance(audios, list) or not audios or not isinstance(audios[0], str):
-                raise ValueError("Missing audio")
-            audio = audios[0]
-            if not base64.b64decode(audio, validate=True):
-                raise ValueError("Empty audio")
-            products.append(SPEECH)
-        except urllib.error.HTTPError as exc:
-            return self.upstream_error(exc.code, error_body(exc), key, endpoint)
-        except (OSError, HTTPException):
-            return self.send_json(502, error="Could not reach Sarvam AI.", endpoint=endpoint)
-        except (ValueError, KeyError, TypeError, IndexError, AttributeError, RecursionError):
-            return self.send_json(502, error="Invalid response from Sarvam AI.", endpoint=endpoint)
-
-        if debate:
-            result.update(challenge_localized=translated, mode=mode)
-        else:
-            result = dict(original_text=text, translated_text=translated, source_language=source)
-        self.send_json(
-            200, **result, audio_base64=audio, target_language=target, speaker=speaker,
-            requested_speaker=requested_speaker, latency_ms=latency, products_used=products,
+        if path not in ("/api/demo", "/api/extract", "/api/debate"):
+            return self.missing()
+        max_length = MAX_FILE * 4 // 3 + 65536 if path == "/api/extract" else (
+            256 * 1024 if path == "/api/debate" else 65536)
+        if length > max_length:
+            return self.send_json(400, error="Expected a file up to 15 MiB." if path == "/api/extract"
+                                  else ("Expected a JSON body up to 256 KiB." if path == "/api/debate"
+                                        else "Expected a JSON body up to 64 KiB."))
+        body = self.rfile.read(max(length, 0)) if length > 0 else b""
+        status, payload = handle_post(
+            path, self.headers.get("Content-Type", ""), length, body,
+            self.client_address[0] if self.client_address else "",
         )
+        if status == 404 and payload.get("error") == "Unknown API route.":
+            return self.missing()
+        self.send_json(status, **payload)
 
-    def upstream_error(self, status, body, key, endpoint):
-        if urlsplit(self.path).path == "/api/debate":
-            return self.send_json(status if 400 <= status < 600 else 502,
-                                  error=f"Sarvam rejected the request (HTTP {status}).",
-                                  upstream_status=status, endpoint=endpoint)
-        self.send_json(
-            status if 400 <= status < 600 else 502,
-            error="Sarvam rejected the request.", upstream_status=status,
-            upstream_body=body.replace(key, "[redacted]")[:2000], endpoint=endpoint,
-        )
+
+def listen_address(host=None, port=None):
+    env_port = os.environ.get("PORT", "").strip()
+    env_host = os.environ.get("HOST", "").strip()
+    if host is None:
+        host = env_host or ("0.0.0.0" if env_port else "127.0.0.1")
+    if port is None:
+        port = int(env_port) if env_port else 8765
+    return host, port
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8765)
+    default_host, default_port = listen_address()
+    parser.add_argument("--host", default=default_host)
+    parser.add_argument("--port", type=int, default=default_port)
     args = parser.parse_args()
     with ThreadingHTTPServer((args.host, args.port), Handler) as server:
         print(f"Marginalia running at http://{args.host}:{server.server_port}", flush=True)

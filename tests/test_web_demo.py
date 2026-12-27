@@ -81,6 +81,7 @@ class WebDemoTests(unittest.TestCase):
         self.mock.audio = "UklGRg=="
         self.mock.answer = 'prefix {"challenge":"Think again.", "follow_up":"Why?", "comprehension_score":110} end'
         self.debate = {"chapter_excerpt": "Read two pages.", "user_takeaway": "Reading is easy."}
+        web_demo.reset_rate_limits()
 
     def request(self, path, body=None, status=200, content_type="application/json"):
         if isinstance(body, dict):
@@ -101,7 +102,9 @@ class WebDemoTests(unittest.TestCase):
                             "content_base64": base64.b64encode(data).decode()}, status)
 
     def test_home_and_health(self):
-        self.assertIn(b"Marginalia", self.request("/"))
+        home = self.request("/")
+        self.assertIn(b"Marginalia", home)
+        self.assertIn(b"tap the red button", home)
         info = self.request("/api/health")
         self.assertEqual(info["app"], "Marginalia")
         self.assertEqual(len(info["supported_languages"]), 11)
@@ -170,6 +173,29 @@ class WebDemoTests(unittest.TestCase):
             self.request("/api/debate", body, 400)
         self.upload("unknown.exe", b"data", 400)
         self.assertFalse(self.mock.calls)
+
+    def test_listen_address_honors_port(self):
+        with patch.dict(os.environ, PORT="9042", HOST=""):
+            self.assertEqual(web_demo.listen_address(), ("0.0.0.0", 9042))
+        with patch.dict(os.environ, PORT="", HOST=""):
+            self.assertEqual(web_demo.listen_address(), ("127.0.0.1", 8765))
+
+    def test_hosted_app(self):
+        try:
+            from fastapi.testclient import TestClient
+            import marginalia_app
+        except ImportError:
+            self.skipTest("FastAPI is only required for hosted deploys.")
+        client = TestClient(marginalia_app.app)
+        home = client.get("/")
+        self.assertEqual(home.status_code, 200)
+        self.assertIn(b"tap the red button", home.content)
+        health = client.get("/api/health")
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.json()["app"], "Marginalia")
+        debate = client.post("/api/debate", json=self.debate)
+        self.assertEqual(debate.status_code, 200)
+        self.assertEqual(debate.json()["challenge_localized"], "translated")
 
     def test_upstream_errors(self):
         result = self.request("/api/debate", dict(self.debate, speaker="mani"), 403)
