@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "marginalia_app.py": {
+      "maxDuration": 60
+    }
+  }
+}
