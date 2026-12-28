@@ -25,6 +25,13 @@ def home():
     return file_response("/")
 
 
+@app.get("/og.jpg")
+@app.get("/favicon.svg")
+@app.get("/favicon.ico")
+def brand_file(request: Request):
+    return file_response(request.url.path)
+
+
 @app.get("/static/{path:path}")
 def static_file(path: str):
     return file_response("/static/" + path)

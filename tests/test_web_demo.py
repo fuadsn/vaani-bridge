@@ -93,7 +93,7 @@ class WebDemoTests(unittest.TestCase):
             raw = response.read()
             self.assertEqual(response.status, status, raw[:200])
             self.assertNotIn(b"test-secret", raw)
-            return raw if path == "/" else json.loads(raw)
+            return raw if path == "/" or not path.startswith("/api/") else json.loads(raw)
         finally:
             conn.close()
 
@@ -105,11 +105,20 @@ class WebDemoTests(unittest.TestCase):
         home = self.request("/")
         self.assertIn(b"Marginalia", home)
         self.assertIn(b"tap the red button", home)
+        self.assertIn(b"Try the sample chapter", home)
+        self.assertIn(b'id="retry"', home)
+        self.assertIn(b'id="dictate"', home)
+        self.assertIn(b"/og.jpg", home)
+        self.assertIn(b"/favicon.svg", home)
         info = self.request("/api/health")
         self.assertEqual(info["app"], "Marginalia")
         self.assertEqual(len(info["supported_languages"]), 11)
         self.assertEqual(len(info["chapters"]), 3)
         self.assertTrue(info["api_key_configured"] and info["sarvam_api_key_configured"])
+        og = self.request("/og.jpg")
+        self.assertTrue(og.startswith(b"\xff\xd8"))
+        icon = self.request("/favicon.svg")
+        self.assertIn(b"<svg", icon)
 
     @patch.object(web_demo, "api_key", return_value="")
     def test_local_files_and_missing_key(self, _):
@@ -172,7 +181,17 @@ class WebDemoTests(unittest.TestCase):
                      dict(self.debate, chapter_excerpt="x"*12001), dict(self.debate, user_takeaway=" ")):
             self.request("/api/debate", body, 400)
         self.upload("unknown.exe", b"data", 400)
+        self.upload("huge.txt", b"x" * (web_demo.MAX_FILE + 1), 400)
         self.assertFalse(self.mock.calls)
+
+    def test_rate_limit_and_brand_assets(self):
+        web_demo.reset_rate_limits()
+        for _ in range(web_demo.RATE_LIMITS["debate"][0]):
+            self.request("/api/debate", self.debate)
+        limited = self.request("/api/debate", self.debate, 429)
+        self.assertIn("Too many requests", limited["error"])
+        hosted = self.request("/static/og.jpg")
+        self.assertTrue(hosted.startswith(b"\xff\xd8"))
 
     def test_listen_address_honors_port(self):
         with patch.dict(os.environ, PORT="9042", HOST=""):
@@ -190,6 +209,9 @@ class WebDemoTests(unittest.TestCase):
         home = client.get("/")
         self.assertEqual(home.status_code, 200)
         self.assertIn(b"tap the red button", home.content)
+        self.assertIn(b"Try the sample chapter", home.content)
+        self.assertEqual(client.get("/og.jpg").status_code, 200)
+        self.assertEqual(client.get("/favicon.svg").status_code, 200)
         health = client.get("/api/health")
         self.assertEqual(health.status_code, 200)
         self.assertEqual(health.json()["app"], "Marginalia")

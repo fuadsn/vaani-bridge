@@ -325,6 +325,8 @@ def health_payload():
 def static_asset(path):
     if path == "/":
         path = "/static/index.html"
+    elif path in ("/og.jpg", "/favicon.svg", "/favicon.ico"):
+        path = "/static/favicon.svg" if path != "/og.jpg" else "/static/og.jpg"
     if not path.startswith("/static/"):
         return None
     try:
